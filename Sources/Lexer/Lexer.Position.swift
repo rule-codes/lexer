@@ -1,3 +1,4 @@
+public import Ordinal
 public import Text
 
 extension Lexer {
@@ -13,5 +14,13 @@ extension Lexer {
             self.offset = offset
             self.location = location
         }
+    }
+}
+
+extension Lexer.Position: CustomStringConvertible {
+
+    @inlinable
+    public var description: Swift::String {
+        "line \(location.line), column \(location.column) (byte \(Int(bitPattern: offset)))"
     }
 }

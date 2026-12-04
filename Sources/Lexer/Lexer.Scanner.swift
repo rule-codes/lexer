@@ -54,7 +54,7 @@ extension Lexer.Scanner {
 
     @inlinable
     public func location(at position: Text.Position) -> Text.Location {
-        guard let end = Int(exactly: position.underlying.rawValue), end <= source.count else {
+        guard let end = Int(exactly: position), end <= source.count else {
             preconditionFailure("Scanner location is outside the source")
         }
         var tracker = Text.Location.Tracker()
@@ -84,7 +84,7 @@ extension Lexer.Scanner {
 
     @inlinable
     public func peek(at distance: Text.Count) -> Byte? {
-        guard let distance = Int(exactly: distance.underlying.rawValue),
+        guard let distance = Int(exactly: distance),
             distance < source.count - offset
         else { return nil }
         return source[offset + distance]
@@ -122,7 +122,7 @@ extension Lexer.Scanner {
     @inlinable
     @_lifetime(self: copy self)
     public mutating func advance(by count: Text.Count) {
-        guard let count = Int(exactly: count.underlying.rawValue), count <= source.count - offset else {
+        guard let count = Int(exactly: count), count <= source.count - offset else {
             preconditionFailure("Scanner advance is outside the source")
         }
         offset += count
@@ -157,7 +157,7 @@ extension Lexer.Scanner {
         @inlinable
         @_lifetime(self: copy self)
         set {
-            guard let value = Int(exactly: newValue.underlying.rawValue), value <= source.count else {
+            guard let value = Int(exactly: newValue), value <= source.count else {
                 preconditionFailure("Scanner checkpoint is outside the source")
             }
             offset = value
@@ -170,14 +170,14 @@ extension Lexer.Scanner {
     @inlinable
     @inline(__always)
     package func contains(_ position: Text.Position) -> Bool {
-        guard let index = Int(exactly: position.underlying.rawValue) else { return false }
+        guard let index = Int(exactly: position) else { return false }
         return index < source.count
     }
 
     @inlinable
     @inline(__always)
     package func byte(at position: Text.Position) -> Byte {
-        guard let index = Int(exactly: position.underlying.rawValue), index < source.count else {
+        guard let index = Int(exactly: position), index < source.count else {
             preconditionFailure("Scanner position is outside the source")
         }
         return source[index]
@@ -190,8 +190,8 @@ extension Lexer.Scanner {
         from start: Text.Position,
         to end: Text.Position
     ) -> Swift::Span<Byte> {
-        guard let lower = Int(exactly: start.underlying.rawValue),
-            let upper = Int(exactly: end.underlying.rawValue),
+        guard let lower = Int(exactly: start),
+            let upper = Int(exactly: end),
             lower <= upper, upper <= source.count
         else {
             preconditionFailure("Scanner range is outside the source")
@@ -242,8 +242,7 @@ extension Lexer.Scanner {
                 return Lexer.Lexeme(
                     kind: .endOfFile,
                     range: range(from: cursor, to: cursor),
-                    leadingTriviaLength: leadingLength,
-                    trailingTriviaLength: .zero
+                    trivia: Lexer.Lexeme.Trivia(leading: leadingLength, trailing: .zero)
                 )
             }
 
@@ -258,8 +257,7 @@ extension Lexer.Scanner {
             return Lexer.Lexeme(
                 kind: kind,
                 range: range(from: tokenStart, to: tokenEnd),
-                leadingTriviaLength: leadingLength,
-                trailingTriviaLength: trailingLength
+                trivia: Lexer.Lexeme.Trivia(leading: leadingLength, trailing: trailingLength)
             )
         }
     }

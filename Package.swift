@@ -15,21 +15,13 @@ let package = Package(
         .library(
             name: "Lexer",
             targets: ["Lexer"]
-        ),
-        .library(
-            name: "Lexer Standard Library Integration",
-            targets: ["Lexer Standard Library Integration"]
-        ),
+        )
     ],
     traits: [
         .trait(
-            name: "LexerStandardLibraryIntegration",
-            description: "Lexer Standard Library Integration and the dependencies only it needs"
-        ),
-        .trait(
             name: "Token",
             description: "Swift language token scanning"
-        ),
+        )
     ],
     dependencies: [
         .package(
@@ -63,7 +55,6 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/difference", branch: "main", traits: ["Tagged"]),
         .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["Cursor"]),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
-        .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
     ],
     targets: [
@@ -80,15 +71,6 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(name: "Difference", package: "difference"),
                 .product(name: "Ordinal", package: "ordinal"),
-            ]
-        ),
-        .target(
-            name: "Lexer Standard Library Integration",
-            dependencies: [
-                .target(name: "Lexer"),
-                .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Tagged", package: "tagged"),
-                .product(name: "Text", package: "text"),
             ]
         ),
         .testTarget(
