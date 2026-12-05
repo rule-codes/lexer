@@ -174,7 +174,7 @@
                     var diagnostics: [Lexer.Error] = []
                     let lexeme = scanner.next(diagnostics: &diagnostics)
                     #expect(lexeme?.kind == .identifier)
-                    #expect(lexeme?.leadingTriviaLength == Text.Count(Cardinal(2)))
+                    #expect(lexeme?.trivia.leading == Text.Count(Cardinal(2)))
                 }
             }
 
@@ -188,7 +188,7 @@
                     let lexeme = scanner.next(diagnostics: &diagnostics)
                     #expect(lexeme?.kind == .identifier)
 
-                    #expect(lexeme?.trailingTriviaLength == Text.Count(Cardinal(2)))
+                    #expect(lexeme?.trivia.trailing == Text.Count(Cardinal(2)))
                 }
             }
 

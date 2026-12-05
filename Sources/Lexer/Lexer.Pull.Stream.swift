@@ -27,15 +27,26 @@ extension Lexer.Pull {
 
         @inlinable
         @_lifetime(borrow bytes)
-        public init(_ bytes: borrowing Swift::Span<Byte>, limit: Int = 512) {
+        public init(_ bytes: borrowing Swift::Span<Byte>, limit: Cardinal = 512) {
             self.scanner = Lexer.Scanner(bytes)
             self.bytes = copy bytes
             self.depth = 0
-            self.limit = limit
+            self.limit = Int(clamping: limit)
             self.pristine = true
             self.consumed = false
             self.scratch = Tokens.initial()
         }
+    }
+}
+
+extension Lexer.Pull.Stream {
+
+    @_disfavoredOverload
+    @available(*, deprecated, message: "rewrite: Stream.init($0, limit: Cardinal(UInt(clamping: $1)))")
+    @inlinable
+    @_lifetime(borrow bytes)
+    public init(_ bytes: borrowing Swift::Span<Byte>, limit: Int) {
+        self.init(bytes, limit: Cardinal(UInt(clamping: limit)))
     }
 }
 
