@@ -383,11 +383,11 @@ extension Lexer.Scanner {
             }
 
             switch b {
-            case .ascii.doubleQuote:
+            case .ascii.quotationMark:
                 return string(diagnostics: &diagnostics)
 
             case .ascii.hyphen:
-                if peek(at: .one) == .ascii.greaterThan {
+                if peek(at: .one) == .ascii.greaterThanSign {
                     cursor += .one
                     cursor += .one
                     return .arrow
@@ -442,7 +442,7 @@ extension Lexer.Scanner {
                 cursor += .one
                 return .comma
 
-            case .ascii.atSign:
+            case .ascii.commercialAt:
                 cursor += .one
                 return .atSign
 
@@ -670,7 +670,7 @@ extension Lexer.Scanner {
             while contains(cursor) {
                 let b = byte(at: cursor)
                 switch b {
-                case .ascii.doubleQuote:
+                case .ascii.quotationMark:
                     cursor += .one
                     return .stringLiteral
 
@@ -680,7 +680,7 @@ extension Lexer.Scanner {
                     guard contains(cursor) else { break }
                     switch byte(at: cursor) {
                     case .ascii.`0`, .ascii.backslash, .ascii.t, .ascii.n, .ascii.r,
-                        .ascii.doubleQuote, .ascii.apostrophe, .ascii.leftParenthesis:
+                        .ascii.quotationMark, .ascii.apostrophe, .ascii.leftParenthesis:
                         cursor += .one
 
                     case .ascii.u where peek(at: .one) == .ascii.leftBrace:
