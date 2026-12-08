@@ -1,8 +1,0 @@
-description: "A resilient byte-level lexer/scanner that collects diagnostics and always advances over malformed input."
-topics:
-  - molecules
-  - lexer
-homepage: "https://rule.codes"
-readme:
-  family: E
-class: atom
