@@ -186,7 +186,7 @@ extension Lexer.Scanner {
     @inlinable
     @inline(__always)
     @_lifetime(borrow self)
-    package func extract(
+    public func extract(
         from start: Text.Position,
         to end: Text.Position
     ) -> Swift::Span<Byte> {
@@ -576,7 +576,6 @@ extension Lexer.Scanner {
             return isFloat ? .floatingLiteral : .integerLiteral
         }
 
-        /// Scans a `0x`, `0b` or `0o` literal; the prefix must be followed by a digit of its radix.
         @inlinable
         @_lifetime(self: copy self)
         package mutating func prefixed(
