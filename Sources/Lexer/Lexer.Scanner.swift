@@ -503,10 +503,7 @@ extension Lexer.Scanner {
                 return .wildcard
             }
 
-            let keyword: Token.Keyword? = extract(from: start, to: cursor)
-                .withUnsafeBufferPointer { buffer in
-                    unsafe Token.Keyword(buffer)
-                }
+            let keyword = Token.Keyword(extract(from: start, to: cursor))
 
             if let keyword {
                 return .keyword(keyword)

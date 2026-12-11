@@ -5,32 +5,35 @@
     extension Token.Keyword {
 
         @inlinable
-        public init?(_ utf8: UnsafeBufferPointer<UInt8>) {
-            guard let base = utf8.baseAddress else { return nil }
-            switch utf8.count {
-            case 2: unsafe self.init(_length2: base)
-            case 3: unsafe self.init(_length3: base)
-            case 4: unsafe self.init(_length4: base)
-            case 5: unsafe self.init(_length5: base)
-            case 6: unsafe self.init(_length6: base)
-            case 7: unsafe self.init(_length7: base)
-            case 8: unsafe self.init(_length8: base)
-            case 9: unsafe self.init(_length9: base)
-            case 11: unsafe self.init(_length11: base)
-            case 14: unsafe self.init(_length14: base)
-            case 15: unsafe self.init(_length15: base)
-            default: return nil
+        public init?(_ utf8: Span<UInt8>) {
+            let result: Token.Keyword? = unsafe utf8.withUnsafeBufferPointer { buffer in
+                guard let base = buffer.baseAddress else { return nil }
+                switch buffer.count {
+                case 2: return unsafe Token.Keyword(_length2: base)
+                case 3: return unsafe Token.Keyword(_length3: base)
+                case 4: return unsafe Token.Keyword(_length4: base)
+                case 5: return unsafe Token.Keyword(_length5: base)
+                case 6: return unsafe Token.Keyword(_length6: base)
+                case 7: return unsafe Token.Keyword(_length7: base)
+                case 8: return unsafe Token.Keyword(_length8: base)
+                case 9: return unsafe Token.Keyword(_length9: base)
+                case 11: return unsafe Token.Keyword(_length11: base)
+                case 14: return unsafe Token.Keyword(_length14: base)
+                case 15: return unsafe Token.Keyword(_length15: base)
+                default: return nil
+                }
             }
+            guard let result else { return nil }
+            self = result
         }
 
         @inlinable
-        public init?(_ utf8: UnsafeBufferPointer<Byte>) {
-            guard let base = utf8.baseAddress else { return nil }
-            let result: Token.Keyword? = unsafe base.withMemoryRebound(
-                to: UInt8.self,
-                capacity: utf8.count
-            ) { ptr in
-                unsafe Token.Keyword(unsafe UnsafeBufferPointer<UInt8>(start: ptr, count: utf8.count))
+        public init?(_ utf8: Span<Byte>) {
+            let result: Token.Keyword? = unsafe utf8.withUnsafeBufferPointer { buffer in
+                guard let base = buffer.baseAddress else { return nil }
+                return unsafe base.withMemoryRebound(to: UInt8.self, capacity: buffer.count) { ptr in
+                    unsafe Token.Keyword(unsafe Span(_unsafeStart: ptr, count: buffer.count))
+                }
             }
             guard let result else { return nil }
             self = result

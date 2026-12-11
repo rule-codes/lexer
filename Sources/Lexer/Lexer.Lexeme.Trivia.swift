@@ -3,7 +3,6 @@
 
     extension Lexer.Lexeme {
 
-        /// The lengths of the trivia before and after the lexeme's token.
         public struct Trivia: Sendable, Equatable, Hashable {
 
             public let leading: Text.Count
