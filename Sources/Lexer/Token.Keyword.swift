@@ -6,7 +6,7 @@
 
         @inlinable
         public init?(_ utf8: Span<UInt8>) {
-            let result: Token.Keyword? = unsafe utf8.withUnsafeBufferPointer { buffer in
+            let result: Token.Keyword? = utf8.withUnsafeBufferPointer { buffer in
                 guard let base = buffer.baseAddress else { return nil }
                 switch buffer.count {
                 case 2: return unsafe Token.Keyword(_length2: base)
@@ -29,10 +29,10 @@
 
         @inlinable
         public init?(_ utf8: Span<Byte>) {
-            let result: Token.Keyword? = unsafe utf8.withUnsafeBufferPointer { buffer in
+            let result: Token.Keyword? = utf8.withUnsafeBufferPointer { buffer in
                 guard let base = buffer.baseAddress else { return nil }
                 return unsafe base.withMemoryRebound(to: UInt8.self, capacity: buffer.count) { ptr in
-                    unsafe Token.Keyword(unsafe Span(_unsafeStart: ptr, count: buffer.count))
+                    Token.Keyword(unsafe Span(_unsafeStart: ptr, count: buffer.count))
                 }
             }
             guard let result else { return nil }
