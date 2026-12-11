@@ -11,7 +11,7 @@ public import Text
 
 extension Lexer {
 
-    @frozen
+    // UNFROZEN: the scanner's state gains fields as the lexer grows.
     @safe
     public struct Scanner: ~Copyable, ~Escapable {
         @usableFromInline
