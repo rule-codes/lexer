@@ -21,6 +21,15 @@ extension Lexer.Position: CustomStringConvertible {
 
     @inlinable
     public var description: Swift::String {
-        "line \(location.line), column \(location.column) (byte \(Int(bitPattern: offset)))"
+        var text = Swift::String()
+        text.reserveCapacity(64)
+        text += "line "
+        text += Swift::String(location.line.underlying)
+        text += ", column "
+        text += Swift::String(Int(bitPattern: location.column))
+        text += " (byte "
+        text += Swift::String(Int(bitPattern: offset))
+        text += ")"
+        return text
     }
 }
