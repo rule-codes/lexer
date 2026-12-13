@@ -1,3 +1,5 @@
+public import Cardinal
+
 extension Lexer.Pull {
 
     public protocol Tokens {
@@ -8,22 +10,20 @@ extension Lexer.Pull {
 
         associatedtype Scratch = ()
 
-        static func delta(for kind: Kind) -> Int
-
         static func initial() -> Scratch
 
         static func skip(whitespace scanner: inout Lexer.Scanner)
 
         static func next(
             scanner: inout Lexer.Scanner,
-            depth: inout Int,
-            limit: Int
+            depth: inout Cardinal,
+            limit: Cardinal
         ) throws(Error) -> Kind?
 
         static func skip(
             value scanner: inout Lexer.Scanner,
-            depth: inout Int,
-            limit: Int
+            depth: inout Cardinal,
+            limit: Cardinal
         ) throws(Error)
     }
 }

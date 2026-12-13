@@ -71,6 +71,7 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(name: "Difference", package: "difference"),
                 .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Cardinal", package: "cardinal"),
             ]
         ),
         .testTarget(

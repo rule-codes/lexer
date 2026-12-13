@@ -9,10 +9,10 @@ extension Lexer.Pull {
         public var scanner: Lexer.Scanner
 
         @usableFromInline
-        internal var depth: Int
+        internal var depth: Cardinal
 
         @usableFromInline
-        internal let limit: Int
+        internal let limit: Cardinal
 
         @usableFromInline
         internal var pristine: Bool
@@ -31,7 +31,7 @@ extension Lexer.Pull {
             self.scanner = Lexer.Scanner(bytes)
             self.bytes = copy bytes
             self.depth = 0
-            self.limit = Int(clamping: limit)
+            self.limit = limit
             self.pristine = true
             self.consumed = false
             self.scratch = Tokens.initial()
@@ -106,7 +106,7 @@ extension Lexer.Pull.Stream {
         via parse: (Swift::Span<Byte>, Int) throws(E) -> V
     ) throws(E) -> V {
         pristine = false
-        let value = try parse(bytes, limit)
+        let value = try parse(bytes, Int(clamping: limit))
         consumed = true
         return value
     }

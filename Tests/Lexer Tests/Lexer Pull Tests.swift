@@ -19,13 +19,6 @@ extension Bracket.Tokens {
         case unbalanced
     }
 
-    static func delta(for kind: Kind) -> Int {
-        switch kind {
-        case .open: return 1
-        case .close: return -1
-        }
-    }
-
     static func skip(whitespace scanner: inout Lexer.Scanner) {
         while let byte = scanner.peek() {
             switch byte.underlying {
@@ -40,21 +33,21 @@ extension Bracket.Tokens {
 
     static func next(
         scanner: inout Lexer.Scanner,
-        depth: inout Int,
-        limit: Int
+        depth: inout Cardinal,
+        limit: Cardinal
     ) throws(Error) -> Kind? {
         skip(whitespace: &scanner)
         guard let byte = scanner.peek() else { return nil }
         switch byte.underlying {
         case 0x5B:
-            depth &+= 1
+            depth += 1
             if depth > limit { throw .unbalanced }
             scanner.advance()
             return .open
 
         case 0x5D:
             scanner.advance()
-            depth &-= 1
+            depth = depth.subtract.saturating(1)
             return .close
 
         default:
@@ -64,8 +57,8 @@ extension Bracket.Tokens {
 
     static func skip(
         value scanner: inout Lexer.Scanner,
-        depth: inout Int,
-        limit: Int
+        depth: inout Cardinal,
+        limit: Cardinal
     ) throws(Error) {
 
         let entryDepth = depth

@@ -17,32 +17,25 @@
             case unbalanced
         }
 
-        static func delta(for kind: Kind) -> Int {
-            switch kind {
-            case .open: return 1
-            case .close: return -1
-            }
-        }
-
         static func skip(whitespace scanner: inout Lexer.Scanner) {
             while let byte = scanner.peek(), byte.underlying == 0x20 {
                 scanner.advance()
             }
         }
 
-        static func next(scanner: inout Lexer.Scanner, depth: inout Int, limit: Int) throws(Error) -> Kind? {
+        static func next(scanner: inout Lexer.Scanner, depth: inout Cardinal, limit: Cardinal) throws(Error) -> Kind? {
             skip(whitespace: &scanner)
             guard let byte = scanner.peek() else { return nil }
             switch byte.underlying {
             case 0x5B:
-                depth &+= 1
+                depth += 1
                 if depth > limit { throw .unbalanced }
                 scanner.advance()
                 return .open
 
             case 0x5D:
                 scanner.advance()
-                depth &-= 1
+                depth = depth.subtract.saturating(1)
                 return .close
 
             default:
@@ -50,7 +43,7 @@
             }
         }
 
-        static func skip(value scanner: inout Lexer.Scanner, depth: inout Int, limit: Int) throws(Error) {
+        static func skip(value scanner: inout Lexer.Scanner, depth: inout Cardinal, limit: Cardinal) throws(Error) {
             let entry = depth
             repeat {
                 guard try next(scanner: &scanner, depth: &depth, limit: limit) != nil else { throw .unbalanced }
