@@ -41,17 +41,6 @@ extension Lexer.Pull {
 
 extension Lexer.Pull.Stream {
 
-    @_disfavoredOverload
-    @available(*, deprecated, message: "rewrite: Stream.init($0, limit: Cardinal(UInt(clamping: $1)))")
-    @inlinable
-    @_lifetime(borrow bytes)
-    public init(_ bytes: borrowing Swift::Span<Byte>, limit: Int) {
-        self.init(bytes, limit: Cardinal(UInt(clamping: limit)))
-    }
-}
-
-extension Lexer.Pull.Stream {
-
     @inlinable
     public var isPristine: Bool { pristine }
 

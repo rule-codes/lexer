@@ -6,10 +6,13 @@
     import Text
 
     extension Allocations {
+        // WHY: set once and never mutated.
         nonisolated(unsafe) static let brackets: [Byte] = "[ [] ]".utf8.map(Byte.init(bitPattern:))
 
+        // WHY: set once and never mutated.
         nonisolated(unsafe) static let text: [Byte] = "ab\ncd".utf8.map(Byte.init(bitPattern:))
 
+        // WHY: set once and never mutated.
         nonisolated(unsafe) static let position = Lexer.Position(
             offset: Text.Position(Ordinal(3)),
             location: Text.Location(line: Text.Line.Number(2), column: Text.Line.Column(Cardinal.one))
@@ -24,7 +27,7 @@
             Self.record("Lexer.Pull.Assemble.from(_:strategy:)", expected: 0) {
                 Self.spanning(Self.brackets) { span in
                     var stream = Lexer.Pull.Stream<Bracket>(span)
-                    Benchmark.consume(try? Lexer.Pull.Assemble.from(&stream, strategy: Bracket.Count.self))
+                    do { Benchmark.consume(try Lexer.Pull.Assemble.from(&stream, strategy: Bracket.Count.self)) } catch {}
                 }
             }
         }
@@ -34,7 +37,7 @@
             Self.record("Lexer.Pull.Stream.consume(via:)", expected: 0) {
                 Self.spanning(Self.brackets) { span in
                     var stream = Lexer.Pull.Stream<Bracket>(span)
-                    Benchmark.consume(try? stream.consume(via: Bracket.Count.consume(bytes:limit:)))
+                    do { Benchmark.consume(try stream.consume(via: Bracket.Count.consume(bytes:limit:))) } catch {}
                 }
             }
         }
@@ -74,7 +77,7 @@
             Self.record("Lexer.Pull.Stream.next()", expected: 0) {
                 Self.spanning(Self.brackets) { span in
                     var stream = Lexer.Pull.Stream<Bracket>(span)
-                    Benchmark.consume(try? stream.next())
+                    do { Benchmark.consume(try stream.next()) } catch {}
                 }
             }
         }
@@ -114,7 +117,7 @@
             Self.record("Lexer.Pull.Stream.skip()", expected: 0) {
                 Self.spanning(Self.brackets) { span in
                     var stream = Lexer.Pull.Stream<Bracket>(span)
-                    Benchmark.consume(try? stream.skip())
+                    do { Benchmark.consume(try stream.skip()) } catch {}
                 }
             }
         }
