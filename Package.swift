@@ -33,10 +33,6 @@ let package = Package(
             branch: "main"
         ),
         .package(
-            url: "https://github.com/rule-codes/cursor",
-            branch: "main"
-        ),
-        .package(
             url: "https://github.com/rule-codes/byte",
             branch: "main"
         ),
@@ -48,12 +44,7 @@ let package = Package(
             url: "https://github.com/rule-codes/text",
             branch: "main"
         ),
-        .package(
-            url: "https://github.com/rule-codes/affine",
-            branch: "main"
-        ),
         .package(url: "https://github.com/rule-codes/difference", branch: "main", traits: ["Tagged"]),
-        .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["Cursor"]),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
     ],
@@ -63,12 +54,9 @@ let package = Package(
             dependencies: [
                 .product(name: "Token", package: "token"),
                 .product(name: "ASCII", package: "ascii"),
-                .product(name: "Cursor", package: "cursor"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Span", package: "span"),
                 .product(name: "Text", package: "text"),
-                .product(name: "Affine", package: "affine"),
-                .product(name: "Memory", package: "memory"),
                 .product(name: "Difference", package: "difference"),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Cardinal", package: "cardinal"),
