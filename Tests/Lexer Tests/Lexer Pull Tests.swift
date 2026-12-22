@@ -185,6 +185,36 @@ extension `Lexer.Pull Tests` {
         }
 
         @Test
+        func `a position in the bytes is given with its line and column`() throws {
+            try withSpan("[\n  ]") { span in
+                var stream = Lexer.Pull.Stream<Bracket.Tokens>(span)
+                _ = try stream.next()
+                _ = stream.peek()
+                #expect(stream.position(at: stream.position).description == "line 2, column 3 (byte 4)")
+            }
+        }
+
+        @Test
+        func `touch ends the pristine state and moves nothing`() {
+            withSpan("[]") { span in
+                var stream = Lexer.Pull.Stream<Bracket.Tokens>(span)
+                stream.touch()
+                #expect(stream.isPristine == false)
+                #expect(Int(bitPattern: stream.position) == 0)
+            }
+        }
+
+        @Test
+        func `a scanner consumes its bytes in order up to the end`() {
+            withSpan("[]") { span in
+                var scanner = Lexer.Scanner(span)
+                #expect(scanner.consume().underlying == 0x5B)
+                #expect(scanner.consume().underlying == 0x5D)
+                #expect(scanner.isAtEnd == true)
+            }
+        }
+
+        @Test
         func `skip on balanced nested container consumes the entire value`() throws {
             try withSpan("[[[]]]") { span in
                 var stream = Lexer.Pull.Stream<Bracket.Tokens>(span)
@@ -252,6 +282,7 @@ extension `Lexer.Pull.Assemble Tests` {
                 #expect(stream.isPristine == true)
                 let count = try Lexer.Pull.Assemble.from(&stream, strategy: Bracket.Count.self)
                 #expect(count == 3)
+                #expect(stream.isConsumed == true)
 
                 let tail = try stream.next()
                 #expect(tail == nil)

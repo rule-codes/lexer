@@ -153,13 +153,6 @@
             Self.record("Lexer.Classify.isHexDigit(_:)", expected: 0) { Benchmark.consume(Lexer.Classify.isHexDigit(Self.text[0])) }
         }
 
-        @Test
-        func `Lexer Classify isHorizontalWhitespace makes no allocation`() {
-            Self.record("Lexer.Classify.isHorizontalWhitespace(_:)", expected: 0) {
-                Benchmark.consume(Lexer.Classify.isHorizontalWhitespace(Self.text[0]))
-            }
-        }
-
         @Test(.timeLimit(.minutes(1)))
         func `Lexer Classify isIdentifierContinuation makes no allocation`() {
             Self.record("Lexer.Classify.isIdentifierContinuation(_:)", expected: 0) {
@@ -170,11 +163,6 @@
         @Test
         func `Lexer Classify isIdentifierStart makes no allocation`() {
             Self.record("Lexer.Classify.isIdentifierStart(_:)", expected: 0) { Benchmark.consume(Lexer.Classify.isIdentifierStart(Self.text[0])) }
-        }
-
-        @Test
-        func `Lexer Classify isNewline makes no allocation`() {
-            Self.record("Lexer.Classify.isNewline(_:)", expected: 0) { Benchmark.consume(Lexer.Classify.isNewline(Self.text[2])) }
         }
 
         @Test
@@ -222,17 +210,6 @@
                 Self.spanning(Self.text) { span in
                     var scanner = Lexer.Scanner(span)
                     scanner.advance()
-                    Benchmark.consume(scanner.position)
-                }
-            }
-        }
-
-        @Test
-        func `Lexer Scanner advance by makes no allocation`() {
-            Self.record("Lexer.Scanner.advance(by:)", expected: 0) {
-                Self.spanning(Self.text) { span in
-                    var scanner = Lexer.Scanner(span)
-                    scanner.advance(by: Text.Count(Cardinal(2)))
                     Benchmark.consume(scanner.position)
                 }
             }

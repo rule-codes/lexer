@@ -48,16 +48,6 @@ extension Lexer.Classify {
     }
 
     @inlinable
-    public static func isHorizontalWhitespace(_ byte: Byte) -> Bool {
-        byte.underlying == 0x20 || byte.underlying == 0x09
-    }
-
-    @inlinable
-    public static func isNewline(_ byte: Byte) -> Bool {
-        byte.underlying == 0x0A || byte.underlying == 0x0D
-    }
-
-    @inlinable
     public static func isDecimalDigit(_ byte: Byte) -> Bool {
         ASCII.Classification.isDigit(byte.underlying)
     }

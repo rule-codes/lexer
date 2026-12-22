@@ -48,14 +48,14 @@ extension Lexer.Scanner {
         do throws(Text.Location.Tracker.Error) {
             return try tracker.location(at: position)
         } catch {
-            preconditionFailure("Scanner position precedes the current line start: \(error)")
+            preconditionFailure()
         }
     }
 
     @inlinable
     public func location(at position: Text.Position) -> Text.Location {
         guard let end = Int(exactly: position), end <= source.count else {
-            preconditionFailure("Scanner location is outside the source")
+            preconditionFailure()
         }
         var tracker = Text.Location.Tracker()
         do throws(Text.Location.Tracker.Error) {
@@ -72,7 +72,7 @@ extension Lexer.Scanner {
             }
             return try tracker.location(at: position)
         } catch {
-            preconditionFailure("Locations inside an Int-indexed source are representable: \(error)")
+            preconditionFailure()
         }
     }
 
@@ -90,48 +90,17 @@ extension Lexer.Scanner {
         return source[offset + distance]
     }
 
-    @_disfavoredOverload
-    @inlinable
-    public func peek<X, Failure: Swift::Error>(validating validate: (Byte) throws(Failure) -> X) -> X? {
-        guard let byte = peek() else { return nil }
-        do throws(Failure) {
-            return try validate(byte)
-        } catch {
-            return nil
-        }
-    }
-
-    @_disfavoredOverload
-    @inlinable
-    public func peek<X, Failure: Swift::Error>(at offset: Text.Count, validating validate: (Byte) throws(Failure) -> X) -> X? {
-        guard let byte = peek(at: offset) else { return nil }
-        do throws(Failure) {
-            return try validate(byte)
-        } catch {
-            return nil
-        }
-    }
-
     @inlinable
     @_lifetime(self: copy self)
     public mutating func advance() {
-        precondition(offset < source.count, "Cannot advance past the scanner source")
+        precondition(offset < source.count)
         offset += 1
     }
 
     @inlinable
     @_lifetime(self: copy self)
-    public mutating func advance(by count: Text.Count) {
-        guard let count = Int(exactly: count), count <= source.count - offset else {
-            preconditionFailure("Scanner advance is outside the source")
-        }
-        offset += count
-    }
-
-    @inlinable
-    @_lifetime(self: copy self)
     public mutating func consume() -> Byte {
-        precondition(offset < source.count, "Cannot consume past the scanner source")
+        precondition(offset < source.count)
         let byte = source[offset]
         offset += 1
         return byte
@@ -143,7 +112,7 @@ extension Lexer.Scanner {
         do throws(Text.Location.Tracker.Error) {
             try tracker.newline(at: position)
         } catch {
-            preconditionFailure("Scanner newline position is not representable: \(error)")
+            preconditionFailure()
         }
     }
 }
@@ -158,7 +127,7 @@ extension Lexer.Scanner {
         @_lifetime(self: copy self)
         set {
             guard let value = Int(exactly: newValue), value <= source.count else {
-                preconditionFailure("Scanner checkpoint is outside the source")
+                preconditionFailure()
             }
             offset = value
         }
@@ -178,7 +147,7 @@ extension Lexer.Scanner {
     @inline(__always)
     package func byte(at position: Text.Position) -> Byte {
         guard let index = Int(exactly: position), index < source.count else {
-            preconditionFailure("Scanner position is outside the source")
+            preconditionFailure()
         }
         return source[index]
     }
@@ -194,7 +163,7 @@ extension Lexer.Scanner {
             let upper = Int(exactly: end),
             lower <= upper, upper <= source.count
         else {
-            preconditionFailure("Scanner range is outside the source")
+            preconditionFailure()
         }
         return source.extracting(lower..<upper)
     }
@@ -208,7 +177,7 @@ extension Lexer.Scanner {
         do throws(Text.Range.Error) {
             return try Text.Range(start: start, end: end)
         } catch {
-            preconditionFailure("The scanner only moves forward within a lexeme: \(error)")
+            preconditionFailure()
         }
     }
 
@@ -714,3 +683,5 @@ extension Lexer.Scanner {
         }
     }
 #endif
+
+extension Lexer.Scanner: Swift.Sendable {}

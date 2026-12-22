@@ -45,6 +45,15 @@
                 #expect(kinds == [.keyword(.let), .endOfFile])
             }
 
+            @Test func `every keyword's text is that keyword, and with another last character an identifier`() {
+                let keywords = (UInt8.min...UInt8.max).compactMap(Token.Keyword.init(rawValue:))
+                #expect(keywords.contains(.indirect))
+                for keyword in keywords {
+                    #expect(kinds(from: keyword.text).kinds == [.keyword(keyword), .endOfFile])
+                    #expect(kinds(from: keyword.text.dropLast() + "0").kinds == [.identifier, .endOfFile])
+                }
+            }
+
             @Test func `multiple keywords`() {
                 let (kinds, _) = kinds(from: "var x")
                 #expect(kinds == [.keyword(.var), .identifier, .endOfFile])
@@ -100,6 +109,11 @@
                 #expect(kinds == [.floatingLiteral, .endOfFile])
             }
 
+            @Test func `floating literal with a capital exponent`() {
+                let (kinds, _) = kinds(from: "1E10")
+                #expect(kinds == [.floatingLiteral, .endOfFile])
+            }
+
             @Test func `floating literal with fraction and exponent`() {
                 let (kinds, _) = kinds(from: "2.5e-3")
                 #expect(kinds == [.floatingLiteral, .endOfFile])
@@ -141,6 +155,11 @@
                 #expect(kinds == [.binaryOperator, .endOfFile])
             }
 
+            @Test func `an operator runs to the first character that is no operator's`() {
+                let (kinds, _) = kinds(from: "+=x ..< +.")
+                #expect(kinds == [.binaryOperator, .identifier, .period, .period, .binaryOperator, .binaryOperator, .endOfFile])
+            }
+
             @Test func `line comment`() {
                 let (kinds, diagnostics) = kinds(from: "// comment\nfoo")
                 #expect(kinds == [.identifier, .endOfFile])
@@ -175,6 +194,8 @@
                     let lexeme = scanner.next(diagnostics: &diagnostics)
                     #expect(lexeme?.kind == .identifier)
                     #expect(lexeme?.trivia.leading == Text.Count(Cardinal(2)))
+                    #expect(lexeme?.token.kind == .identifier)
+                    #expect(lexeme?.token.range == lexeme?.range)
                 }
             }
 
