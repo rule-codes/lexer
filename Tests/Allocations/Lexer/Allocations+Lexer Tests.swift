@@ -250,7 +250,9 @@
             Self.record("Lexer.Scanner.location", expected: 0) {
                 Self.spanning(Self.text) { span in
                     var scanner = Lexer.Scanner(span)
-                    scanner.advance(by: Text.Count(Cardinal(3)))
+                    scanner.advance()
+                    scanner.advance()
+                    scanner.advance()
                     scanner.newline(at: Text.Position(Ordinal(2)))
                     Benchmark.consume(scanner.location)
                 }
@@ -272,7 +274,9 @@
             Self.record("Lexer.Scanner.newline(at:)", expected: 0) {
                 Self.spanning(Self.text) { span in
                     var scanner = Lexer.Scanner(span)
-                    scanner.advance(by: Text.Count(Cardinal(3)))
+                    scanner.advance()
+                    scanner.advance()
+                    scanner.advance()
                     scanner.newline(at: Text.Position(Ordinal(2)))
                     Benchmark.consume(scanner.position)
                 }

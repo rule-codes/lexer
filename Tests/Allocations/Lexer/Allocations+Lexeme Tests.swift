@@ -66,7 +66,7 @@
 
         @Test
         func `Token Keyword init from UInt8 span makes no allocation`() {
-            Self.record("Token.Keyword.init(_:)", expected: 0) {
+            Self.record("Token.Keyword.init(_: Span<UInt8>)", expected: 0) {
                 Self.keyword.withUnsafeBufferPointer { buffer in
                     Benchmark.consume(Token.Keyword(unsafe Span(_unsafeElements: buffer)))
                 }
@@ -75,7 +75,7 @@
 
         @Test
         func `Token Keyword init from Byte span makes no allocation`() {
-            Self.record("Token.Keyword.init(_:)", expected: 0) {
+            Self.record("Token.Keyword.init(_: Span<Byte>)", expected: 0) {
                 Self.spanning(Self.source) { span in
                     Benchmark.consume(Token.Keyword(span.extracting(0..<3)))
                 }
