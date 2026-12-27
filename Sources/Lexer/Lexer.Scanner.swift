@@ -243,28 +243,28 @@ extension Lexer.Scanner {
             let b = byte(at: cursor)
             switch b {
             case .ascii.space, .ascii.tab, .ascii.vtab, .ascii.ff:
-                cursor += .one
+                advance()
 
             case .ascii.cr:
-                if contains(cursor + .one) && byte(at: cursor + .one) == .ascii.lf {
-                    cursor += .one
+                if peek(at: .one) == .ascii.lf {
+                    advance()
                 }
                 newline(at: cursor)
-                cursor += .one
+                advance()
 
             case .ascii.lf:
                 newline(at: cursor)
-                cursor += .one
+                advance()
 
             case .ascii.slash:
                 if peek(at: .one) == .ascii.slash {
 
-                    cursor += .one
-                    cursor += .one
+                    advance()
+                    advance()
                     while contains(cursor) {
                         let c = byte(at: cursor)
                         if c == .ascii.lf || c == .ascii.cr { break }
-                        cursor += .one
+                        advance()
                     }
                 } else if peek(at: .one) == .ascii.asterisk {
                     comment(diagnostics: &diagnostics)
@@ -285,7 +285,7 @@ extension Lexer.Scanner {
         while contains(cursor) {
             let b = byte(at: cursor)
             guard b == .ascii.space || b == .ascii.tab else { return }
-            cursor += .one
+            advance()
         }
     }
 
@@ -295,31 +295,31 @@ extension Lexer.Scanner {
         diagnostics: inout [Lexer.Error]
     ) {
         let start = cursor
-        cursor += .one
-        cursor += .one
+        advance()
+        advance()
         var depth = 1
 
         while contains(cursor) && depth > 0 {
             let b = byte(at: cursor)
             if b == .ascii.slash && peek(at: .one) == .ascii.asterisk {
-                cursor += .one
-                cursor += .one
+                advance()
+                advance()
                 depth += 1
             } else if b == .ascii.asterisk && peek(at: .one) == .ascii.slash {
-                cursor += .one
-                cursor += .one
+                advance()
+                advance()
                 depth -= 1
             } else if b == .ascii.cr {
-                if contains(cursor + .one) && byte(at: cursor + .one) == .ascii.lf {
-                    cursor += .one
+                if peek(at: .one) == .ascii.lf {
+                    advance()
                 }
                 newline(at: cursor)
-                cursor += .one
+                advance()
             } else if b == .ascii.lf {
                 newline(at: cursor)
-                cursor += .one
+                advance()
             } else {
-                cursor += .one
+                advance()
             }
         }
 
@@ -355,8 +355,8 @@ extension Lexer.Scanner {
 
             case .ascii.hyphen:
                 if peek(at: .one) == .ascii.greaterThanSign {
-                    cursor += .one
-                    cursor += .one
+                    advance()
+                    advance()
                     return .arrow
                 }
                 return `operator`()
@@ -365,82 +365,82 @@ extension Lexer.Scanner {
                 if peek(at: .one) == .ascii.period
                     && peek(at: Text.Count(Cardinal(2))) == .ascii.period
                 {
-                    cursor += .one
-                    cursor += .one
-                    cursor += .one
+                    advance()
+                    advance()
+                    advance()
                     return .ellipsis
                 }
-                cursor += .one
+                advance()
                 return .period
 
             case .ascii.leftBrace:
-                cursor += .one
+                advance()
                 return .leftBrace
 
             case .ascii.rightBrace:
-                cursor += .one
+                advance()
                 return .rightBrace
 
             case .ascii.leftParenthesis:
-                cursor += .one
+                advance()
                 return .leftParen
 
             case .ascii.rightParenthesis:
-                cursor += .one
+                advance()
                 return .rightParen
 
             case .ascii.leftBracket:
-                cursor += .one
+                advance()
                 return .leftBracket
 
             case .ascii.rightBracket:
-                cursor += .one
+                advance()
                 return .rightBracket
 
             case .ascii.colon:
-                cursor += .one
+                advance()
                 return .colon
 
             case .ascii.semicolon:
-                cursor += .one
+                advance()
                 return .semicolon
 
             case .ascii.comma:
-                cursor += .one
+                advance()
                 return .comma
 
             case .ascii.commercialAt:
-                cursor += .one
+                advance()
                 return .atSign
 
             case .ascii.numberSign: return directive()
 
             case .ascii.backslash:
-                cursor += .one
+                advance()
                 return .backslash
 
             case .ascii.leftSingleQuotationMark:
-                cursor += .one
+                advance()
                 return .backtick
 
             case .ascii.tilde:
-                cursor += .one
+                advance()
                 return .tilde
 
             case .ascii.ampersand:
-                cursor += .one
+                advance()
                 return .ampersand
 
             case .ascii.equalsSign:
-                cursor += .one
+                advance()
                 return .equal
 
             case .ascii.exclamationPoint:
-                cursor += .one
+                advance()
                 return .exclamationMark
 
             case .ascii.questionMark:
-                cursor += .one
+                advance()
                 return .questionMark
 
             case _ where Lexer.Classify.isOperatorStart(b):
@@ -448,7 +448,7 @@ extension Lexer.Scanner {
 
             default:
                 diagnostics.append(.invalidCharacter(at: cursor))
-                cursor += .one
+                advance()
                 return .unknown
             }
         }
@@ -460,15 +460,15 @@ extension Lexer.Scanner {
         @_lifetime(self: copy self)
         package mutating func identifier() -> Token.Kind {
             let start = cursor
-            cursor += .one
+            advance()
 
             while contains(cursor)
                 && Lexer.Classify.isIdentifierContinuation(byte(at: cursor))
             {
-                cursor += .one
+                advance()
             }
 
-            if start + .one == cursor && byte(at: start) == .ascii.underline {
+            if start.successor.saturating() == cursor && byte(at: start) == .ascii.underline {
                 return .wildcard
             }
 
@@ -484,11 +484,11 @@ extension Lexer.Scanner {
         @inlinable
         @_lifetime(self: copy self)
         package mutating func dollar() -> Token.Kind {
-            cursor += .one
+            advance()
             while contains(cursor)
                 && Lexer.Classify.isDecimalDigit(byte(at: cursor))
             {
-                cursor += .one
+                advance()
             }
             return .dollarIdentifier
         }
@@ -520,7 +520,7 @@ extension Lexer.Scanner {
 
             if contains(cursor) && byte(at: cursor) == .ascii.period {
                 if let d = peek(at: .one), Lexer.Classify.isDecimalDigit(d) {
-                    cursor += .one
+                    advance()
                     digits(Lexer.Classify.isDecimalDigit)
                     isFloat = true
                 }
@@ -529,10 +529,10 @@ extension Lexer.Scanner {
             if contains(cursor) {
                 let b = byte(at: cursor)
                 if b == .ascii.e || b == .ascii.E {
-                    cursor += .one
+                    advance()
                     if contains(cursor) {
                         let s = byte(at: cursor)
-                        if s == .ascii.plus || s == .ascii.hyphen { cursor += .one }
+                        if s == .ascii.plus || s == .ascii.hyphen { advance() }
                     }
                     digits(Lexer.Classify.isDecimalDigit)
                     isFloat = true
@@ -548,8 +548,8 @@ extension Lexer.Scanner {
             _ predicate: (Byte) -> Bool,
             diagnostics: inout [Lexer.Error]
         ) -> Token.Kind {
-            cursor += .one
-            cursor += .one
+            advance()
+            advance()
             guard contains(cursor) && predicate(byte(at: cursor)) else {
                 diagnostics.append(.expectedDigitAfterPrefix(at: cursor))
                 return .integerLiteral
@@ -564,12 +564,12 @@ extension Lexer.Scanner {
             _ predicate: (Byte) -> Bool
         ) {
             while contains(cursor) && predicate(byte(at: cursor)) {
-                cursor += .one
+                advance()
             }
             while contains(cursor) && byte(at: cursor) == .ascii.underline {
-                cursor += .one
+                advance()
                 while contains(cursor) && predicate(byte(at: cursor)) {
-                    cursor += .one
+                    advance()
                 }
             }
         }
@@ -577,11 +577,11 @@ extension Lexer.Scanner {
         @inlinable
         @_lifetime(self: copy self)
         package mutating func directive() -> Token.Kind {
-            let after = cursor + .one
+            let after = cursor.successor.saturating()
 
             var end = after
             while contains(end) && Lexer.Classify.isIdentifierContinuation(byte(at: end)) {
-                end += .one
+                end = end.successor.saturating()
             }
 
             let kind: Token.Kind? = extract(from: after, to: end)
@@ -628,33 +628,33 @@ extension Lexer.Scanner {
             diagnostics: inout [Lexer.Error]
         ) -> Token.Kind {
             let start = cursor
-            cursor += .one
+            advance()
 
             while contains(cursor) {
                 let b = byte(at: cursor)
                 switch b {
                 case .ascii.quotationMark:
-                    cursor += .one
+                    advance()
                     return .stringLiteral
 
                 case .ascii.backslash:
                     let escape = cursor
-                    cursor += .one
+                    advance()
                     guard contains(cursor) else { break }
                     switch byte(at: cursor) {
                     case .ascii.`0`, .ascii.backslash, .ascii.t, .ascii.n, .ascii.r,
                         .ascii.quotationMark, .ascii.apostrophe, .ascii.leftParenthesis:
-                        cursor += .one
+                        advance()
 
                     case .ascii.u where peek(at: .one) == .ascii.leftBrace:
-                        cursor += .one
+                        advance()
 
                     case .ascii.lf, .ascii.cr:
                         diagnostics.append(.invalidEscapeSequence(at: escape))
 
                     default:
                         diagnostics.append(.invalidEscapeSequence(at: escape))
-                        cursor += .one
+                        advance()
                     }
 
                 case .ascii.lf, .ascii.cr:
@@ -662,7 +662,7 @@ extension Lexer.Scanner {
                     return .stringLiteral
 
                 default:
-                    cursor += .one
+                    advance()
                 }
             }
 
@@ -673,11 +673,11 @@ extension Lexer.Scanner {
         @inlinable
         @_lifetime(self: copy self)
         package mutating func `operator`() -> Token.Kind {
-            cursor += .one
+            advance()
             while contains(cursor)
                 && Lexer.Classify.isOperatorContinuation(byte(at: cursor))
             {
-                cursor += .one
+                advance()
             }
             return .binaryOperator
         }
