@@ -403,6 +403,7 @@ extension Lexer.Scanner {
         @_lifetime(self: copy self)
         package mutating func identifier(from first: Byte) -> Token.Kind {
             let start = position
+            advance()
             while let b = peek(), Lexer.Classify.isIdentifierContinuation(b) {
                 advance()
             }
@@ -588,6 +589,7 @@ extension Lexer.Scanner {
         @inlinable
         @_lifetime(self: copy self)
         package mutating func `operator`() -> Token.Kind {
+            advance()
             while let b = peek(), Lexer.Classify.isOperatorContinuation(b) {
                 advance()
             }
