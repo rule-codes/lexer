@@ -77,7 +77,7 @@ extension Lexer.Scanner {
     @inlinable
     public func peek(at distance: Text.Count) -> Byte? {
         guard let distance = Int(exactly: distance),
-            offset < source.count, distance < source.count - offset
+            distance >= 0, offset < source.count, distance < source.count - offset
         else { return nil }
         return source[offset + distance]
     }

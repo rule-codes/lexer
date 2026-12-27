@@ -1,0 +1,79 @@
+[
+  {
+    "place": "Sources/Lexer/Lexer.Scanner.swift location precondition",
+    "digest": "c031a3f77656769d-36f641391e9c9424",
+    "claim": "safe",
+    "reason": "The tracker throws only for a position before its line's start, or for a column past UInt.max. newline() sets that start to the byte after the one it then passes with offset += 1, and the only step back, offset = after in directive(), goes to the byte after the mark, with no newline() in between. So the start is never past offset, and offset is at most the count of a span, an Int.",
+    "writer": 9660
+  },
+  {
+    "place": "Sources/Lexer/Lexer.Scanner.swift peek index",
+    "digest": "fd53a2f6f15a5889-90213a7b4f9c31e4",
+    "claim": "safe",
+    "reason": "The guard above lets only offset < source.count and distance < source.count - offset through, so offset + distance is below the count and fits. Neither part is negative: distance >= 0 stands in the guard too, and offset starts at 0 and is written only as offset += 1 and as offset = after, an earlier value.",
+    "writer": 9660
+  },
+  {
+    "place": "Sources/Lexer/Lexer.Scanner.swift newline precondition",
+    "digest": "335c0b71f5152e30-6199171580ed1cb5",
+    "claim": "safe",
+    "reason": "The tracker throws only at line UInt.max or at position UInt.max. The line starts at 1 and grows by one for each byte this function passes with offset += 1, and guard offset < source.count above keeps the position below the count of a span, an Int. No source holds enough bytes for either.",
+    "writer": 9660
+  },
+  {
+    "place": "Sources/Lexer/Lexer.Scanner.swift range precondition",
+    "digest": "cf03a2d4a2031655-22117c55c33bdf35",
+    "claim": "safe",
+    "reason": "The range throws only where its end comes before its start. Its only caller is next(diagnostics:): it hands over one position twice, or tokenStart and the position after token(from:diagnostics:). That call only moves offset forward from tokenStart; the one step back, offset = after in directive(), stops after the mark that began the token.",
+    "writer": 9660
+  },
+  {
+    "place": "Sources/Lexer/Lexer.Scanner.swift Lexer.Scanner.location unrun",
+    "digest": "bbb94b23345218ff",
+    "claim": "unreachable",
+    "reason": "The compiler asks for this catch behind tracker.location(at:). It throws only for a position before the line's start or a column past UInt.max; newline() sets the start to the byte it moves offset to, directive() steps back to after its mark only, and offset is at most the count of the source.",
+    "writer": 9660
+  },
+  {
+    "place": "Sources/Lexer/Lexer.Scanner.swift Lexer.Scanner.newline unrun",
+    "digest": "25530687598c714c",
+    "claim": "unreachable",
+    "reason": "The compiler asks for this catch behind tracker.newline(at:). It throws only at line UInt.max or position UInt.max; the line grows by one for each byte passed here, and guard offset < source.count above bounds the position by the count of a span, an Int.",
+    "writer": 9660
+  },
+  {
+    "place": "Sources/Lexer/Lexer.Scanner.swift Lexer.Scanner.range unrun",
+    "digest": "628757db6fca287c",
+    "claim": "unreachable",
+    "reason": "The compiler asks for this catch behind Text.Range.init(start:end:). It throws only where the end comes before the start, and next(diagnostics:), the only caller, hands over one position twice or a token's start and the position after that token, which token(from:diagnostics:) only moves forward.",
+    "writer": 9660
+  },
+  {
+    "place": "Sources/Lexer/Lexer.Scanner.swift Lexer.Scanner.peek comparison",
+    "digest": "d04fb90aa153f5aa",
+    "claim": "unnoticeable",
+    "reason": "At offset == source.count the next condition, distance < source.count - offset, asks for a distance below 0, which distance >= 0 before it refused, so the answer is nil with either comparison. The condition stands here for speed: with it the compiler makes a look-ahead in a loop about 8 times as fast.",
+    "writer": 9660
+  },
+  {
+    "place": "Sources/Lexer/Lexer.Scanner.swift Lexer.Scanner.extract comparison",
+    "digest": "04d9383aa7212191",
+    "claim": "unnoticeable",
+    "reason": "At start == offset no byte was passed: the guard gives an empty span, and source.extracting(start..<offset) gives an empty span too.",
+    "writer": 9660
+  },
+  {
+    "place": "Sources/Lexer/Lexer.Scanner.swift Lexer.Scanner.identifier call",
+    "digest": "3c6400448160f51c",
+    "claim": "unnoticeable",
+    "reason": "token(from:diagnostics:) calls this only on a byte that Classify.isIdentifierStart takes, and isIdentifierContinuation takes each of those, so without this step the loop below passes the byte. The step stands here for speed: without it next(diagnostics:) was about 5% slower.",
+    "writer": 9660
+  },
+  {
+    "place": "Sources/Lexer/Lexer.Scanner.swift Lexer.Scanner.`operator` call",
+    "digest": "02011987a4e98986",
+    "claim": "unnoticeable",
+    "reason": "token(from:diagnostics:) calls this only on a byte that Classify.isOperatorStart takes, a hyphen included, and isOperatorContinuation takes each of those, so without this step the loop below passes the byte. The step stands here for speed: without it next(diagnostics:) was about 3% slower.",
+    "writer": 9660
+  }
+]
