@@ -40,7 +40,7 @@ extension Bracket.Tokens {
         guard let byte = scanner.peek() else { return nil }
         switch byte.underlying {
         case 0x5B:
-            depth += 1
+            depth = depth.add.saturating(1)
             if depth > limit { throw .unbalanced }
             scanner.advance()
             return .open
