@@ -7,14 +7,11 @@
     import Token
 
     extension Allocations {
-        // WHY: set once and never mutated.
-        nonisolated(unsafe) static let source: [Byte] = "let x = 1".utf8.map(Byte.init(bitPattern:))
+        static let source: [Byte] = "let x = 1".utf8.map(Byte.init(bitPattern:))
 
-        // WHY: set once and never mutated.
-        nonisolated(unsafe) static let keyword: [UInt8] = Array("return".utf8)
+        static let keyword: [UInt8] = Array("return".utf8)
 
-        // WHY: set once and never mutated.
-        nonisolated(unsafe) static let range: Text.Range = {
+        static let range: Text.Range = {
             do throws(Text.Range.Error) {
                 return try Text.Range(start: Text.Position(Ordinal(0)), end: Text.Position(Ordinal(3)))
             } catch {
@@ -22,11 +19,9 @@
             }
         }()
 
-        // WHY: set once and never mutated.
-        nonisolated(unsafe) static let trivia = Lexer.Lexeme.Trivia(leading: .zero, trailing: Text.Count(Cardinal.one))
+        static let trivia = Lexer.Lexeme.Trivia(leading: .zero, trailing: Text.Count(Cardinal.one))
 
-        // WHY: set once and never mutated.
-        nonisolated(unsafe) static let lexeme = Lexer.Lexeme(kind: .keyword(.let), range: range, trivia: trivia)
+        static let lexeme = Lexer.Lexeme(kind: .keyword(.let), range: range, trivia: trivia)
 
         @Test
         func `Lexer Lexeme init makes no allocation`() {

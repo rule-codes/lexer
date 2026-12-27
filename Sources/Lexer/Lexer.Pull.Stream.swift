@@ -60,8 +60,8 @@ extension Lexer.Pull.Stream {
     public var position: Text.Position { scanner.position }
 
     @inlinable
-    public func position(at cursor: Text.Position) -> Lexer.Position {
-        Lexer.Position(offset: cursor, location: scanner.location(at: cursor))
+    public func position(at cursor: Text.Position) -> Lexer.Position? {
+        scanner.location(at: cursor).map { Lexer.Position(offset: cursor, location: $0) }
     }
 }
 

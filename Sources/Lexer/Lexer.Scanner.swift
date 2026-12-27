@@ -45,47 +45,39 @@ extension Lexer.Scanner {
 
     @inlinable
     public var location: Text.Location {
+        let location: Text.Location
         do throws(Text.Location.Tracker.Error) {
-            return try tracker.location(at: position)
+            location = try tracker.location(at: position)
         } catch {
             preconditionFailure()
         }
+        return location
     }
 
     @inlinable
-    public func location(at position: Text.Position) -> Text.Location {
-        guard let end = Int(exactly: position), end <= source.count else {
-            preconditionFailure()
-        }
-        var tracker = Text.Location.Tracker()
-        do throws(Text.Location.Tracker.Error) {
-            var index = 0
-            while index < end {
-                let byte = source[index]
-                let isLineFeed = byte == .ascii.lf
-                let isLoneCarriageReturn =
-                    byte == .ascii.cr && !(index + 1 < source.count && source[index + 1] == .ascii.lf)
-                if isLineFeed || isLoneCarriageReturn {
-                    try tracker.newline(at: Text.Position(_unchecked: Ordinal(UInt(index))))
-                }
-                index += 1
+    public func location(at position: Text.Position) -> Text.Location? {
+        guard let end = Int(exactly: position), end <= source.count else { return nil }
+        var scanner = Lexer.Scanner(source)
+        while scanner.offset < end, let byte = scanner.peek() {
+            if byte == .ascii.lf || (byte == .ascii.cr && scanner.peek(at: .one) != .ascii.lf) {
+                scanner.newline()
+            } else {
+                scanner.advance()
             }
-            return try tracker.location(at: position)
-        } catch {
-            preconditionFailure()
         }
+        return scanner.location
     }
 
     @inlinable
     public var isAtEnd: Bool { offset == source.count }
 
     @inlinable
-    public func peek() -> Byte? { isAtEnd ? nil : source[offset] }
+    public func peek() -> Byte? { offset < source.count ? source[offset] : nil }
 
     @inlinable
     public func peek(at distance: Text.Count) -> Byte? {
         guard let distance = Int(exactly: distance),
-            distance < source.count - offset
+            offset < source.count, distance < source.count - offset
         else { return nil }
         return source[offset + distance]
     }
@@ -93,80 +85,41 @@ extension Lexer.Scanner {
     @inlinable
     @_lifetime(self: copy self)
     public mutating func advance() {
-        precondition(offset < source.count)
-        offset += 1
+        if offset < source.count { offset += 1 }
     }
 
     @inlinable
     @_lifetime(self: copy self)
-    public mutating func consume() -> Byte {
-        precondition(offset < source.count)
-        let byte = source[offset]
-        offset += 1
+    public mutating func consume() -> Byte? {
+        guard let byte = peek() else { return nil }
+        advance()
         return byte
     }
 
     @inlinable
     @_lifetime(self: copy self)
-    public mutating func newline(at position: Text.Position) {
+    public mutating func newline() {
+        guard offset < source.count else { return }
         do throws(Text.Location.Tracker.Error) {
             try tracker.newline(at: position)
         } catch {
             preconditionFailure()
         }
-    }
-}
-
-extension Lexer.Scanner {
-    @usableFromInline
-    internal var cursor: Text.Position {
-        @inlinable
-
-        get { position }
-        @inlinable
-        @_lifetime(self: copy self)
-        set {
-            guard let value = Int(exactly: newValue), value <= source.count else {
-                preconditionFailure()
-            }
-            offset = value
-        }
-    }
-}
-
-extension Lexer.Scanner {
-
-    @inlinable
-    @inline(__always)
-    package func contains(_ position: Text.Position) -> Bool {
-        guard let index = Int(exactly: position) else { return false }
-        return index < source.count
-    }
-
-    @inlinable
-    @inline(__always)
-    package func byte(at position: Text.Position) -> Byte {
-        guard let index = Int(exactly: position), index < source.count else {
-            preconditionFailure()
-        }
-        return source[index]
+        offset += 1
     }
 
     @inlinable
     @inline(__always)
     @_lifetime(borrow self)
-    public func extract(
-        from start: Text.Position,
-        to end: Text.Position
-    ) -> Swift::Span<Byte> {
-        guard let lower = Int(exactly: start),
-            let upper = Int(exactly: end),
-            lower <= upper, upper <= source.count
-        else {
-            preconditionFailure()
+    public func extract(from start: Text.Position) -> Swift::Span<Byte> {
+        guard let start = Int(exactly: start), start < offset, offset <= source.count else {
+            return Swift::Span()
         }
-        return source.extracting(lower..<upper)
+        return source.extracting(start..<offset)
     }
+}
+
+extension Lexer.Scanner {
 
     @inlinable
     @inline(__always)
@@ -174,11 +127,13 @@ extension Lexer.Scanner {
         from start: Text.Position,
         to end: Text.Position
     ) -> Text.Range {
+        let range: Text.Range
         do throws(Text.Range.Error) {
-            return try Text.Range(start: start, end: end)
+            range = try Text.Range(start: start, end: end)
         } catch {
             preconditionFailure()
         }
+        return range
     }
 
     @inlinable
@@ -202,26 +157,26 @@ extension Lexer.Scanner {
         ) -> Lexer.Lexeme? {
             guard !hasEmittedEndOfFile else { return nil }
 
-            let leadingStart = cursor
+            let leadingStart = position
             leading(diagnostics: &diagnostics)
-            let leadingLength = distance(from: leadingStart, to: cursor)
+            let leadingLength = distance(from: leadingStart, to: position)
 
-            guard contains(cursor) else {
+            guard let first = peek() else {
                 hasEmittedEndOfFile = true
                 return Lexer.Lexeme(
                     kind: .endOfFile,
-                    range: range(from: cursor, to: cursor),
+                    range: range(from: position, to: position),
                     trivia: Lexer.Lexeme.Trivia(leading: leadingLength, trailing: .zero)
                 )
             }
 
-            let tokenStart = cursor
-            let kind = token(diagnostics: &diagnostics)
-            let tokenEnd = cursor
+            let tokenStart = position
+            let kind = token(from: first, diagnostics: &diagnostics)
+            let tokenEnd = position
 
-            let trailingStart = cursor
+            let trailingStart = position
             trailing()
-            let trailingLength = distance(from: trailingStart, to: cursor)
+            let trailingLength = distance(from: trailingStart, to: position)
 
             return Lexer.Lexeme(
                 kind: kind,
@@ -239,8 +194,7 @@ extension Lexer.Scanner {
     package mutating func leading(
         diagnostics: inout [Lexer.Error]
     ) {
-        while contains(cursor) {
-            let b = byte(at: cursor)
+        while let b = peek() {
             switch b {
             case .ascii.space, .ascii.tab, .ascii.vtab, .ascii.ff:
                 advance()
@@ -249,20 +203,14 @@ extension Lexer.Scanner {
                 if peek(at: .one) == .ascii.lf {
                     advance()
                 }
-                newline(at: cursor)
-                advance()
+                newline()
 
             case .ascii.lf:
-                newline(at: cursor)
-                advance()
+                newline()
 
             case .ascii.slash:
                 if peek(at: .one) == .ascii.slash {
-
-                    advance()
-                    advance()
-                    while contains(cursor) {
-                        let c = byte(at: cursor)
+                    while let c = peek() {
                         if c == .ascii.lf || c == .ascii.cr { break }
                         advance()
                     }
@@ -282,8 +230,7 @@ extension Lexer.Scanner {
     @inline(__always)
     @_lifetime(self: copy self)
     package mutating func trailing() {
-        while contains(cursor) {
-            let b = byte(at: cursor)
+        while let b = peek() {
             guard b == .ascii.space || b == .ascii.tab else { return }
             advance()
         }
@@ -294,36 +241,33 @@ extension Lexer.Scanner {
     package mutating func comment(
         diagnostics: inout [Lexer.Error]
     ) {
-        let start = cursor
+        let start = position
         advance()
         advance()
-        var depth = 1
+        var depth = Cardinal.one
 
-        while contains(cursor) && depth > 0 {
-            let b = byte(at: cursor)
+        while depth > .zero, let b = peek() {
             if b == .ascii.slash && peek(at: .one) == .ascii.asterisk {
                 advance()
                 advance()
-                depth += 1
+                depth = depth.add.saturating(.one)
             } else if b == .ascii.asterisk && peek(at: .one) == .ascii.slash {
                 advance()
                 advance()
-                depth -= 1
+                depth = depth.subtract.saturating(.one)
             } else if b == .ascii.cr {
                 if peek(at: .one) == .ascii.lf {
                     advance()
                 }
-                newline(at: cursor)
-                advance()
+                newline()
             } else if b == .ascii.lf {
-                newline(at: cursor)
-                advance()
+                newline()
             } else {
                 advance()
             }
         }
 
-        if depth > 0 {
+        if depth > .zero {
             diagnostics.append(.unterminatedBlockComment(at: start))
         }
     }
@@ -335,18 +279,17 @@ extension Lexer.Scanner {
         @inlinable
         @_lifetime(self: copy self)
         package mutating func token(
+            from b: Byte,
             diagnostics: inout [Lexer.Error]
         ) -> Token.Kind {
-            let b = byte(at: cursor)
-
             if Lexer.Classify.isIdentifierStart(b) {
-                return identifier()
+                return identifier(from: b)
             }
             if b == .ascii.dollarSign {
                 return dollar()
             }
             if Lexer.Classify.isDecimalDigit(b) {
-                return number(diagnostics: &diagnostics)
+                return number(from: b, diagnostics: &diagnostics)
             }
 
             switch b {
@@ -447,7 +390,7 @@ extension Lexer.Scanner {
                 return `operator`()
 
             default:
-                diagnostics.append(.invalidCharacter(at: cursor))
+                diagnostics.append(.invalidCharacter(at: position))
                 advance()
                 return .unknown
             }
@@ -458,36 +401,22 @@ extension Lexer.Scanner {
 
         @inlinable
         @_lifetime(self: copy self)
-        package mutating func identifier() -> Token.Kind {
-            let start = cursor
-            advance()
-
-            while contains(cursor)
-                && Lexer.Classify.isIdentifierContinuation(byte(at: cursor))
-            {
+        package mutating func identifier(from first: Byte) -> Token.Kind {
+            let start = position
+            while let b = peek(), Lexer.Classify.isIdentifierContinuation(b) {
                 advance()
             }
 
-            if start.successor.saturating() == cursor && byte(at: start) == .ascii.underline {
-                return .wildcard
-            }
+            if first == .ascii.underline && extract(from: start).count == 1 { return .wildcard }
 
-            let keyword = Token.Keyword(extract(from: start, to: cursor))
-
-            if let keyword {
-                return .keyword(keyword)
-            }
-
-            return .identifier
+            return Token.Keyword(extract(from: start)).map { .keyword($0) } ?? .identifier
         }
 
         @inlinable
         @_lifetime(self: copy self)
         package mutating func dollar() -> Token.Kind {
             advance()
-            while contains(cursor)
-                && Lexer.Classify.isDecimalDigit(byte(at: cursor))
-            {
+            while let b = peek(), Lexer.Classify.isDecimalDigit(b) {
                 advance()
             }
             return .dollarIdentifier
@@ -496,10 +425,10 @@ extension Lexer.Scanner {
         @inlinable
         @_lifetime(self: copy self)
         package mutating func number(
+            from first: Byte,
             diagnostics: inout [Lexer.Error]
         ) -> Token.Kind {
             var isFloat = false
-            let first = byte(at: cursor)
 
             if first == .ascii.`0`, let next = peek(at: .one) {
                 switch next {
@@ -518,25 +447,17 @@ extension Lexer.Scanner {
 
             digits(Lexer.Classify.isDecimalDigit)
 
-            if contains(cursor) && byte(at: cursor) == .ascii.period {
-                if let d = peek(at: .one), Lexer.Classify.isDecimalDigit(d) {
-                    advance()
-                    digits(Lexer.Classify.isDecimalDigit)
-                    isFloat = true
-                }
+            if peek() == .ascii.period, let d = peek(at: .one), Lexer.Classify.isDecimalDigit(d) {
+                advance()
+                digits(Lexer.Classify.isDecimalDigit)
+                isFloat = true
             }
 
-            if contains(cursor) {
-                let b = byte(at: cursor)
-                if b == .ascii.e || b == .ascii.E {
-                    advance()
-                    if contains(cursor) {
-                        let s = byte(at: cursor)
-                        if s == .ascii.plus || s == .ascii.hyphen { advance() }
-                    }
-                    digits(Lexer.Classify.isDecimalDigit)
-                    isFloat = true
-                }
+            if let b = peek(), b == .ascii.e || b == .ascii.E {
+                advance()
+                if let sign = peek(), sign == .ascii.plus || sign == .ascii.hyphen { advance() }
+                digits(Lexer.Classify.isDecimalDigit)
+                isFloat = true
             }
 
             return isFloat ? .floatingLiteral : .integerLiteral
@@ -550,8 +471,8 @@ extension Lexer.Scanner {
         ) -> Token.Kind {
             advance()
             advance()
-            guard contains(cursor) && predicate(byte(at: cursor)) else {
-                diagnostics.append(.expectedDigitAfterPrefix(at: cursor))
+            guard let b = peek(), predicate(b) else {
+                diagnostics.append(.expectedDigitAfterPrefix(at: position))
                 return .integerLiteral
             }
             digits(predicate)
@@ -563,12 +484,12 @@ extension Lexer.Scanner {
         package mutating func digits(
             _ predicate: (Byte) -> Bool
         ) {
-            while contains(cursor) && predicate(byte(at: cursor)) {
+            while let b = peek(), predicate(b) {
                 advance()
             }
-            while contains(cursor) && byte(at: cursor) == .ascii.underline {
+            while peek() == .ascii.underline {
                 advance()
-                while contains(cursor) && predicate(byte(at: cursor)) {
+                while let b = peek(), predicate(b) {
                     advance()
                 }
             }
@@ -577,14 +498,13 @@ extension Lexer.Scanner {
         @inlinable
         @_lifetime(self: copy self)
         package mutating func directive() -> Token.Kind {
-            let after = cursor.successor.saturating()
+            advance()
 
-            var end = after
-            while contains(end) && Lexer.Classify.isIdentifierContinuation(byte(at: end)) {
-                end = end.successor.saturating()
-            }
+            let after = offset
+            let start = position
+            while let b = peek(), Lexer.Classify.isIdentifierContinuation(b) { advance() }
 
-            let kind: Token.Kind? = extract(from: after, to: end)
+            let kind: Token.Kind? = extract(from: start)
                 .withUnsafeBufferPointer { buf -> Token.Kind? in
                     guard let p = buf.baseAddress else { return nil }
                     switch buf.count {
@@ -613,13 +533,11 @@ extension Lexer.Scanner {
                     }
                 }
 
-            if let kind {
-                cursor = end
-                return kind
+            guard let kind else {
+                offset = after
+                return .pound
             }
-
-            cursor = after
-            return .pound
+            return kind
         }
 
         @inlinable
@@ -627,34 +545,31 @@ extension Lexer.Scanner {
         package mutating func string(
             diagnostics: inout [Lexer.Error]
         ) -> Token.Kind {
-            let start = cursor
+            let start = position
             advance()
 
-            while contains(cursor) {
-                let b = byte(at: cursor)
+            while let b = peek() {
                 switch b {
                 case .ascii.quotationMark:
                     advance()
                     return .stringLiteral
 
                 case .ascii.backslash:
-                    let escape = cursor
+                    let escape = position
                     advance()
-                    guard contains(cursor) else { break }
-                    switch byte(at: cursor) {
-                    case .ascii.`0`, .ascii.backslash, .ascii.t, .ascii.n, .ascii.r,
-                        .ascii.quotationMark, .ascii.apostrophe, .ascii.leftParenthesis:
+                    guard let escaped = peek() else { break }
+                    switch escaped {
+                    case .ascii.backslash, .ascii.quotationMark:
                         advance()
+
+                    case .ascii.`0`, .ascii.t, .ascii.n, .ascii.r, .ascii.apostrophe, .ascii.leftParenthesis:
+                        break
 
                     case .ascii.u where peek(at: .one) == .ascii.leftBrace:
-                        advance()
-
-                    case .ascii.lf, .ascii.cr:
-                        diagnostics.append(.invalidEscapeSequence(at: escape))
+                        break
 
                     default:
                         diagnostics.append(.invalidEscapeSequence(at: escape))
-                        advance()
                     }
 
                 case .ascii.lf, .ascii.cr:
@@ -673,10 +588,7 @@ extension Lexer.Scanner {
         @inlinable
         @_lifetime(self: copy self)
         package mutating func `operator`() -> Token.Kind {
-            advance()
-            while contains(cursor)
-                && Lexer.Classify.isOperatorContinuation(byte(at: cursor))
-            {
+            while let b = peek(), Lexer.Classify.isOperatorContinuation(b) {
                 advance()
             }
             return .binaryOperator

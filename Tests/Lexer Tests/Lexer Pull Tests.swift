@@ -1,6 +1,7 @@
 import Byte
 import Lexer
 import Testing
+import Text
 
 enum Bracket {}
 
@@ -190,7 +191,15 @@ extension `Lexer.Pull Tests` {
                 var stream = Lexer.Pull.Stream<Bracket.Tokens>(span)
                 _ = try stream.next()
                 _ = stream.peek()
-                #expect(stream.position(at: stream.position).description == "line 2, column 3 (byte 4)")
+                #expect(stream.position(at: stream.position)?.description == "line 2, column 3 (byte 4)")
+            }
+        }
+
+        @Test
+        func `a position past the bytes has no line and column`() {
+            withSpan("[]") { span in
+                let stream = Lexer.Pull.Stream<Bracket.Tokens>(span)
+                #expect(stream.position(at: Text.Position(Ordinal(3))) == nil)
             }
         }
 
@@ -208,8 +217,8 @@ extension `Lexer.Pull Tests` {
         func `a scanner consumes its bytes in order up to the end`() {
             withSpan("[]") { span in
                 var scanner = Lexer.Scanner(span)
-                #expect(scanner.consume().underlying == 0x5B)
-                #expect(scanner.consume().underlying == 0x5D)
+                #expect(scanner.consume()?.underlying == 0x5B)
+                #expect(scanner.consume()?.underlying == 0x5D)
                 #expect(scanner.isAtEnd == true)
             }
         }

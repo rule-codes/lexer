@@ -5,7 +5,7 @@
     extension Token.Keyword {
 
         @inlinable
-        public init?(_ utf8: Span<UInt8>) {
+        public init?(_ utf8: Span<Byte>) {
             let result: Token.Keyword? = utf8.withUnsafeBufferPointer { buffer in
                 guard let base = buffer.baseAddress else { return nil }
                 switch buffer.count {
@@ -28,23 +28,17 @@
         }
 
         @inlinable
-        public init?(_ utf8: Span<Byte>) {
-            let result: Token.Keyword? = utf8.withUnsafeBufferPointer { buffer in
-                guard let base = buffer.baseAddress else { return nil }
-                return unsafe base.withMemoryRebound(to: UInt8.self, capacity: buffer.count) { ptr in
-                    Token.Keyword(unsafe Span(_unsafeStart: ptr, count: buffer.count))
-                }
-            }
-            guard let result else { return nil }
-            self = result
+        public init?(_ utf8: Span<UInt8>) {
+            guard let keyword = utf8.bytes({ Token.Keyword($0) }) else { return nil }
+            self = keyword
         }
     }
 
     extension Token.Keyword {
 
         @inlinable
-        package init?(_length2 p: UnsafePointer<UInt8>) {
-            switch (unsafe p[0], unsafe p[1]) {
+        package init?(_length2 p: UnsafePointer<Byte>) {
+            switch (unsafe p[0].underlying, unsafe p[1].underlying) {
             case (0x61, 0x73): self = .as
             case (0x64, 0x6F): self = .do
             case (0x69, 0x66): self = .if
@@ -55,8 +49,8 @@
         }
 
         @inlinable
-        package init?(_length3 p: UnsafePointer<UInt8>) {
-            switch (unsafe p[0], unsafe p[1], unsafe p[2]) {
+        package init?(_length3 p: UnsafePointer<Byte>) {
+            switch (unsafe p[0].underlying, unsafe p[1].underlying, unsafe p[2].underlying) {
             case (0x61, 0x6E, 0x79): self = .any
             case (0x66, 0x6F, 0x72): self = .for
             case (0x67, 0x65, 0x74): self = .get
@@ -70,8 +64,8 @@
         }
 
         @inlinable
-        package init?(_length4 p: UnsafePointer<UInt8>) {
-            switch unsafe p[0] {
+        package init?(_length4 p: UnsafePointer<Byte>) {
+            switch unsafe p[0].underlying {
             case 0x63:
                 if unsafe _matches(p, 0x63, 0x61, 0x73, 0x65) {
                     self = .case
@@ -139,8 +133,8 @@
         }
 
         @inlinable
-        package init?(_length5 p: UnsafePointer<UInt8>) {
-            switch unsafe p[0] {
+        package init?(_length5 p: UnsafePointer<Byte>) {
+            switch unsafe p[0].underlying {
             case 0x5F:
                 if unsafe _matches5(p, 0x5F, 0x72, 0x65, 0x61, 0x64) {
                     self = ._read
@@ -221,8 +215,8 @@
         }
 
         @inlinable
-        package init?(_length6 p: UnsafePointer<UInt8>) {
-            switch unsafe p[0] {
+        package init?(_length6 p: UnsafePointer<Byte>) {
+            switch unsafe p[0].underlying {
             case 0x64:
                 if unsafe _matchesTail5(p, 0x65, 0x69, 0x6E, 0x69, 0x74) {
                     self = .deinit
@@ -283,8 +277,8 @@
         }
 
         @inlinable
-        package init?(_length7 p: UnsafePointer<UInt8>) {
-            switch unsafe p[0] {
+        package init?(_length7 p: UnsafePointer<Byte>) {
+            switch unsafe p[0].underlying {
             case 0x5F:
                 if unsafe _matchesSuffix(p, count: 7, (0x5F, 0x6D, 0x6F, 0x64, 0x69, 0x66, 0x79)) {
                     self = ._modify
@@ -320,8 +314,8 @@
         }
 
         @inlinable
-        package init?(_length8 p: UnsafePointer<UInt8>) {
-            switch unsafe p[0] {
+        package init?(_length8 p: UnsafePointer<Byte>) {
+            switch unsafe p[0].underlying {
             case 0x63:
                 if unsafe _matchesSuffix(p, count: 8, (0x63, 0x6F, 0x6E, 0x74, 0x69, 0x6E, 0x75, 0x65)) {
                     self = .continue
@@ -367,8 +361,8 @@
         }
 
         @inlinable
-        package init?(_length9 p: UnsafePointer<UInt8>) {
-            switch unsafe p[0] {
+        package init?(_length9 p: UnsafePointer<Byte>) {
+            switch unsafe p[0].underlying {
             case 0x62:
                 if unsafe _matchesSuffix(
                     p,
@@ -430,21 +424,30 @@
         }
 
         @inlinable
-        package init?(_length11 p: UnsafePointer<UInt8>) {
-            switch unsafe p[0] {
+        package init?(_length11 p: UnsafePointer<Byte>) {
+            switch unsafe p[0].underlying {
             case 0x66:
-                if unsafe _matchesLong(p, "fallthrough") {
+                if unsafe _matches5(p, 0x66, 0x61, 0x6C, 0x6C, 0x74)
+                    && _matches5(p + 5, 0x68, 0x72, 0x6F, 0x75, 0x67)
+                    && p[10].underlying == 0x68
+                {
                     self = .fallthrough
                     return
                 }
-                if unsafe _matchesLong(p, "fileprivate") {
+                if unsafe _matches5(p, 0x66, 0x69, 0x6C, 0x65, 0x70)
+                    && _matches5(p + 5, 0x72, 0x69, 0x76, 0x61, 0x74)
+                    && p[10].underlying == 0x65
+                {
                     self = .fileprivate
                     return
                 }
                 return nil
 
             case 0x6E:
-                if unsafe _matchesLong(p, "nonmutating") {
+                if unsafe _matches5(p, 0x6E, 0x6F, 0x6E, 0x6D, 0x75)
+                    && _matches5(p + 5, 0x74, 0x61, 0x74, 0x69, 0x6E)
+                    && p[10].underlying == 0x67
+                {
                     self = .nonmutating
                     return
                 }
@@ -456,8 +459,11 @@
         }
 
         @inlinable
-        package init?(_length14 p: UnsafePointer<UInt8>) {
-            if unsafe _matchesLong(p, "associatedtype") {
+        package init?(_length14 p: UnsafePointer<Byte>) {
+            if unsafe _matches5(p, 0x61, 0x73, 0x73, 0x6F, 0x63)
+                && _matches5(p + 5, 0x69, 0x61, 0x74, 0x65, 0x64)
+                && _matches(p + 10, 0x74, 0x79, 0x70, 0x65)
+            {
                 self = .associatedtype
                 return
             }
@@ -465,8 +471,11 @@
         }
 
         @inlinable
-        package init?(_length15 p: UnsafePointer<UInt8>) {
-            if unsafe _matchesLong(p, "precedencegroup") {
+        package init?(_length15 p: UnsafePointer<Byte>) {
+            if unsafe _matches5(p, 0x70, 0x72, 0x65, 0x63, 0x65)
+                && _matches5(p + 5, 0x64, 0x65, 0x6E, 0x63, 0x65)
+                && _matches5(p + 10, 0x67, 0x72, 0x6F, 0x75, 0x70)
+            {
                 self = .precedencegroup
                 return
             }
@@ -477,84 +486,76 @@
     @inlinable
     @inline(always)
     package func _matches(
-        _ p: UnsafePointer<UInt8>,
+        _ p: UnsafePointer<Byte>,
         _ b0: UInt8,
         _ b1: UInt8,
         _ b2: UInt8,
         _ b3: UInt8
     ) -> Bool {
-        unsafe (p[0] == b0 && p[1] == b1 && p[2] == b2 && p[3] == b3)
+        unsafe (p[0].underlying == b0 && p[1].underlying == b1 && p[2].underlying == b2 && p[3].underlying == b3)
     }
 
     @inlinable
     @inline(always)
     package func _matches5(
-        _ p: UnsafePointer<UInt8>,
+        _ p: UnsafePointer<Byte>,
         _ b0: UInt8,
         _ b1: UInt8,
         _ b2: UInt8,
         _ b3: UInt8,
         _ b4: UInt8
     ) -> Bool {
-        unsafe (p[0] == b0 && p[1] == b1 && p[2] == b2
-            && p[3] == b3 && p[4] == b4)
+        unsafe (p[0].underlying == b0 && p[1].underlying == b1 && p[2].underlying == b2
+            && p[3].underlying == b3 && p[4].underlying == b4)
     }
 
     @inlinable
     @inline(always)
     package func _matchesTail5(
-        _ p: UnsafePointer<UInt8>,
+        _ p: UnsafePointer<Byte>,
         _ b1: UInt8,
         _ b2: UInt8,
         _ b3: UInt8,
         _ b4: UInt8,
         _ b5: UInt8
     ) -> Bool {
-        unsafe (p[1] == b1 && p[2] == b2 && p[3] == b3
-            && p[4] == b4 && p[5] == b5)
+        unsafe (p[1].underlying == b1 && p[2].underlying == b2 && p[3].underlying == b3
+            && p[4].underlying == b4 && p[5].underlying == b5)
     }
 
     @inlinable
     @inline(always)
     package func _matchesSuffix(
-        _ p: UnsafePointer<UInt8>,
+        _ p: UnsafePointer<Byte>,
         count: Int,
         _ bytes: (UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8)
     ) -> Bool {
-        unsafe (p[0] == bytes.0 && p[1] == bytes.1 && p[2] == bytes.2
-            && p[3] == bytes.3 && p[4] == bytes.4 && p[5] == bytes.5
-            && p[6] == bytes.6)
+        unsafe (p[0].underlying == bytes.0 && p[1].underlying == bytes.1 && p[2].underlying == bytes.2
+            && p[3].underlying == bytes.3 && p[4].underlying == bytes.4 && p[5].underlying == bytes.5
+            && p[6].underlying == bytes.6)
     }
 
     @inlinable
     @inline(always)
     package func _matchesSuffix(
-        _ p: UnsafePointer<UInt8>,
+        _ p: UnsafePointer<Byte>,
         count: Int,
         _ bytes: (UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8)
     ) -> Bool {
-        unsafe (p[0] == bytes.0 && p[1] == bytes.1 && p[2] == bytes.2
-            && p[3] == bytes.3 && p[4] == bytes.4 && p[5] == bytes.5
-            && p[6] == bytes.6 && p[7] == bytes.7)
+        unsafe (p[0].underlying == bytes.0 && p[1].underlying == bytes.1 && p[2].underlying == bytes.2
+            && p[3].underlying == bytes.3 && p[4].underlying == bytes.4 && p[5].underlying == bytes.5
+            && p[6].underlying == bytes.6 && p[7].underlying == bytes.7)
     }
 
     @inlinable
     @inline(always)
     package func _matchesSuffix(
-        _ p: UnsafePointer<UInt8>,
+        _ p: UnsafePointer<Byte>,
         count: Int,
         _ bytes: (UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8)
     ) -> Bool {
-        unsafe (p[0] == bytes.0 && p[1] == bytes.1 && p[2] == bytes.2
-            && p[3] == bytes.3 && p[4] == bytes.4 && p[5] == bytes.5
-            && p[6] == bytes.6 && p[7] == bytes.7 && p[8] == bytes.8)
-    }
-
-    @inlinable
-    @inline(always)
-    package func _matchesLong(_ p: UnsafePointer<UInt8>, _ keyword: StaticString) -> Bool {
-        let kp = unsafe keyword.utf8Start
-        let count = keyword.utf8CodeUnitCount
-        return (0..<count).allSatisfy { unsafe p[$0] == kp[$0] }
+        unsafe (p[0].underlying == bytes.0 && p[1].underlying == bytes.1 && p[2].underlying == bytes.2
+            && p[3].underlying == bytes.3 && p[4].underlying == bytes.4 && p[5].underlying == bytes.5
+            && p[6].underlying == bytes.6 && p[7].underlying == bytes.7 && p[8].underlying == bytes.8)
     }
 #endif

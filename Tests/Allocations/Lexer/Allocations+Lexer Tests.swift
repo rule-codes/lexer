@@ -6,14 +6,11 @@
     import Text
 
     extension Allocations {
-        // WHY: set once and never mutated.
-        nonisolated(unsafe) static let brackets: [Byte] = "[ [] ]".utf8.map(Byte.init(bitPattern:))
+        static let brackets: [Byte] = "[ [] ]".utf8.map(Byte.init(bitPattern:))
 
-        // WHY: set once and never mutated.
-        nonisolated(unsafe) static let text: [Byte] = "ab\ncd".utf8.map(Byte.init(bitPattern:))
+        static let text: [Byte] = "ab\ncd".utf8.map(Byte.init(bitPattern:))
 
-        // WHY: set once and never mutated.
-        nonisolated(unsafe) static let position = Lexer.Position(
+        static let position = Lexer.Position(
             offset: Text.Position(Ordinal(3)),
             location: Text.Location(line: Text.Line.Number(2), column: Text.Line.Column(Cardinal.one))
         )
@@ -227,10 +224,12 @@
 
         @Test
         func `Lexer Scanner extract makes no allocation`() {
-            Self.record("Lexer.Scanner.extract(from:to:)", expected: 0) {
+            Self.record("Lexer.Scanner.extract(from:)", expected: 0) {
                 Self.spanning(Self.text) { span in
-                    let scanner = Lexer.Scanner(span)
-                    Benchmark.consume(scanner.extract(from: Text.Position(Ordinal(1)), to: Text.Position(Ordinal(3))).count)
+                    var scanner = Lexer.Scanner(span)
+                    scanner.advance()
+                    scanner.advance()
+                    Benchmark.consume(scanner.extract(from: Text.Position(Ordinal(1))).count)
                 }
             }
         }
@@ -252,8 +251,7 @@
                     var scanner = Lexer.Scanner(span)
                     scanner.advance()
                     scanner.advance()
-                    scanner.advance()
-                    scanner.newline(at: Text.Position(Ordinal(2)))
+                    scanner.newline()
                     Benchmark.consume(scanner.location)
                 }
             }
@@ -271,13 +269,12 @@
 
         @Test
         func `Lexer Scanner newline makes no allocation`() {
-            Self.record("Lexer.Scanner.newline(at:)", expected: 0) {
+            Self.record("Lexer.Scanner.newline()", expected: 0) {
                 Self.spanning(Self.text) { span in
                     var scanner = Lexer.Scanner(span)
                     scanner.advance()
                     scanner.advance()
-                    scanner.advance()
-                    scanner.newline(at: Text.Position(Ordinal(2)))
+                    scanner.newline()
                     Benchmark.consume(scanner.position)
                 }
             }
