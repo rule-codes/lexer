@@ -52,7 +52,7 @@ let package = Package(
         .target(
             name: "Lexer",
             dependencies: [
-                .product(name: "Token", package: "token"),
+                .product(name: "Token", package: "token", condition: .when(traits: ["Token"])),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Span", package: "span"),
@@ -70,7 +70,7 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Text", package: "text"),
-                .product(name: "Token", package: "token"),
+                .product(name: "Token", package: "token", condition: .when(traits: ["Token"])),
             ]
         ),
     ],
