@@ -5,7 +5,7 @@ extension Lexer.Pull {
 
 extension Lexer.Pull.Assemble {
 
-    @inlinable
+    @_transparent
     public static func from<S: Strategy>(
         _ events: inout Lexer.Pull.Stream<S.Tokens>,
         strategy: S.Type
