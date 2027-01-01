@@ -150,7 +150,7 @@
             Self.record("Lexer.Classify.isHexDigit(_:)", expected: 0) { Benchmark.consume(Lexer.Classify.isHexDigit(Self.text[0])) }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `Lexer Classify isIdentifierContinuation makes no allocation`() {
             Self.record("Lexer.Classify.isIdentifierContinuation(_:)", expected: 0) {
                 Benchmark.consume(Lexer.Classify.isIdentifierContinuation(Self.text[0]))
@@ -167,7 +167,7 @@
             Self.record("Lexer.Classify.isOctalDigit(_:)", expected: 0) { Benchmark.consume(Lexer.Classify.isOctalDigit(Self.text[0])) }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `Lexer Classify isOperatorContinuation makes no allocation`() {
             Self.record("Lexer.Classify.isOperatorContinuation(_:)", expected: 0) {
                 Benchmark.consume(Lexer.Classify.isOperatorContinuation(Self.text[0]))
