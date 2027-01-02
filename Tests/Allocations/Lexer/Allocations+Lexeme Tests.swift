@@ -7,13 +7,13 @@
     import Token
 
     extension Allocations {
-        static let source: [Byte] = "let x = 1".utf8.map(Byte.init(bitPattern:))
+        static let source: [Byte] = [Byte](utf8: "let x = 1")
 
         static let keyword: [UInt8] = Array("return".utf8)
 
         static let range: Text.Range = {
             do throws(Text.Range.Error) {
-                return try Text.Range(start: Text.Position(Ordinal(0)), end: Text.Position(Ordinal(3)))
+                return try Text.Range(start: Text.Position(0), end: Text.Position(3))
             } catch {
                 preconditionFailure("0..<3 is a valid range")
             }

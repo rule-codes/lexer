@@ -6,12 +6,12 @@
     import Text
 
     extension Allocations {
-        static let brackets: [Byte] = "[ [] ]".utf8.map(Byte.init(bitPattern:))
+        static let brackets: [Byte] = [Byte](utf8: "[ [] ]")
 
-        static let text: [Byte] = "ab\ncd".utf8.map(Byte.init(bitPattern:))
+        static let text: [Byte] = [Byte](utf8: "ab\ncd")
 
         static let position = Lexer.Position(
-            offset: Text.Position(Ordinal(3)),
+            offset: Text.Position(3),
             location: Text.Location(line: Text.Line.Number(2), column: Text.Line.Column(Cardinal.one))
         )
 
@@ -104,7 +104,7 @@
             Self.record("Lexer.Pull.Stream.position(at:)", expected: 0) {
                 Self.spanning(Self.brackets) { span in
                     let stream = Lexer.Pull.Stream<Bracket>(span)
-                    Benchmark.consume(stream.position(at: Text.Position(Ordinal(2))))
+                    Benchmark.consume(stream.position(at: Text.Position(2)))
                 }
             }
         }
@@ -229,7 +229,7 @@
                     var scanner = Lexer.Scanner(span)
                     scanner.advance()
                     scanner.advance()
-                    Benchmark.consume(scanner.extract(from: Text.Position(Ordinal(1))).count)
+                    Benchmark.consume(scanner.extract(from: Text.Position(1)).count)
                 }
             }
         }
@@ -262,7 +262,7 @@
             Self.record("Lexer.Scanner.location(at:)", expected: 0) {
                 Self.spanning(Self.text) { span in
                     let scanner = Lexer.Scanner(span)
-                    Benchmark.consume(scanner.location(at: Text.Position(Ordinal(4))))
+                    Benchmark.consume(scanner.location(at: Text.Position(4)))
                 }
             }
         }

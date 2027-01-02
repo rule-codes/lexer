@@ -16,7 +16,7 @@
             private func kinds(
                 from source: String
             ) -> (kinds: [Token.Kind], diagnostics: [Lexer.Error]) {
-                let bytes: [Byte] = source.utf8.map(Byte.init(bitPattern:))
+                let bytes: [Byte] = [Byte](utf8: source)
                 return bytes.withUnsafeBufferPointer { buffer in
                     let span = unsafe Span(_unsafeElements: buffer)
                     var scanner = Lexer.Scanner(span)
@@ -200,7 +200,7 @@
 
             @Test func `leading trivia`() {
                 let source = "  foo"
-                let bytes: [Byte] = source.utf8.map(Byte.init(bitPattern:))
+                let bytes: [Byte] = [Byte](utf8: source)
                 bytes.withUnsafeBufferPointer { buffer in
                     let span = unsafe Span(_unsafeElements: buffer)
                     var scanner = Lexer.Scanner(span)
@@ -215,7 +215,7 @@
 
             @Test func `trailing trivia`() {
                 let source = "foo  \nbar"
-                let bytes: [Byte] = source.utf8.map(Byte.init(bitPattern:))
+                let bytes: [Byte] = [Byte](utf8: source)
                 bytes.withUnsafeBufferPointer { buffer in
                     let span = unsafe Span(_unsafeElements: buffer)
                     var scanner = Lexer.Scanner(span)
@@ -229,7 +229,7 @@
 
             @Test func `location tracking`() {
                 let source = "let\nx"
-                let bytes: [Byte] = source.utf8.map(Byte.init(bitPattern:))
+                let bytes: [Byte] = [Byte](utf8: source)
                 bytes.withUnsafeBufferPointer { buffer in
                     let span = unsafe Span(_unsafeElements: buffer)
                     var scanner = Lexer.Scanner(span)
@@ -247,7 +247,7 @@
             private func locations(
                 from source: String
             ) -> (incremental: Text.Location, recomputed: Text.Location?, lexeme: Text.Location?) {
-                let bytes: [Byte] = source.utf8.map(Byte.init(bitPattern:))
+                let bytes: [Byte] = [Byte](utf8: source)
                 return bytes.withUnsafeBufferPointer { buffer in
                     let span = unsafe Span(_unsafeElements: buffer)
                     var scanner = Lexer.Scanner(span)
@@ -270,17 +270,17 @@
             ])
             func `location after a line break`(source: String, lexemeColumn: UInt, endColumn: UInt) {
                 let (incremental, recomputed, lexeme) = locations(from: source)
-                let end = Text.Location(line: Text.Line.Number(2), column: Text.Line.Column(Cardinal(endColumn)))
+                let end = Text.Location(line: Text.Line.Number(2), column: Text.Line.Column(endColumn))
                 #expect(incremental == end)
                 #expect(recomputed == end)
-                #expect(lexeme == Text.Location(line: Text.Line.Number(2), column: Text.Line.Column(Cardinal(lexemeColumn))))
+                #expect(lexeme == Text.Location(line: Text.Line.Number(2), column: Text.Line.Column(lexemeColumn)))
             }
 
             @Test(arguments: ["0x", "0b", "0o", "0x_1", "0b2"])
             func `prefix without digits`(source: String) {
                 let (kinds, diagnostics) = kinds(from: source)
                 #expect(kinds.first == .integerLiteral)
-                #expect(diagnostics == [.expectedDigitAfterPrefix(at: Text.Position(Ordinal(2)))])
+                #expect(diagnostics == [.expectedDigitAfterPrefix(at: Text.Position(2))])
             }
 
             @Test func `valid escape sequences`() {
@@ -292,7 +292,7 @@
             @Test func `invalid escape sequence`() {
                 let (kinds, diagnostics) = kinds(from: #""a\qb""#)
                 #expect(kinds == [.stringLiteral, .endOfFile])
-                #expect(diagnostics == [.invalidEscapeSequence(at: Text.Position(Ordinal(2)))])
+                #expect(diagnostics == [.invalidEscapeSequence(at: Text.Position(2))])
             }
 
             @Test func `escaped line break ends the string`() {
@@ -300,8 +300,8 @@
                 #expect(kinds == [.stringLiteral, .identifier, .endOfFile])
                 #expect(
                     diagnostics == [
-                        .invalidEscapeSequence(at: Text.Position(Ordinal(2))),
-                        .unterminatedStringLiteral(at: Text.Position(Ordinal(0))),
+                        .invalidEscapeSequence(at: Text.Position(2)),
+                        .unterminatedStringLiteral(at: Text.Position(0)),
                     ]
                 )
             }
@@ -367,7 +367,7 @@
             }
 
             private func texts(from source: String) -> [String] {
-                let bytes: [Byte] = source.utf8.map(Byte.init(bitPattern:))
+                let bytes: [Byte] = [Byte](utf8: source)
                 return bytes.withUnsafeBufferPointer { buffer in
                     let span = unsafe Span(_unsafeElements: buffer)
                     var scanner = Lexer.Scanner(span)
@@ -385,7 +385,7 @@
                 _ source: String,
                 _ body: (inout Lexer.Scanner) -> Result
             ) -> Result {
-                let bytes: [Byte] = source.utf8.map(Byte.init(bitPattern:))
+                let bytes: [Byte] = [Byte](utf8: source)
                 return bytes.withUnsafeBufferPointer { buffer in
                     let span = unsafe Span(_unsafeElements: buffer)
                     var scanner = Lexer.Scanner(span)
@@ -436,7 +436,7 @@
             func `an open comment is reported where it starts`(comment: String) {
                 let (kinds, diagnostics) = kinds(from: "a \(comment)")
                 #expect(kinds == [.identifier, .endOfFile])
-                #expect(diagnostics == [.unterminatedBlockComment(at: Text.Position(Ordinal(2)))])
+                #expect(diagnostics == [.unterminatedBlockComment(at: Text.Position(2))])
             }
 
             @Test(arguments: ["/**/x", "/*/**/*/x", "/***/x", "//\nx", "// a\rx", "//*\nx", "\t\u{0B}\u{0C} x"])
@@ -449,8 +449,8 @@
 
             @Test(arguments: [("\"\\", 1), (#""\u41""#, 1), (#""ab\x""#, 3)])
             func `an escape that is none is reported at its backslash`(source: String, offset: UInt) {
-                let error = Lexer.Error.invalidEscapeSequence(at: Text.Position(Ordinal(offset)))
-                let open = Lexer.Error.unterminatedStringLiteral(at: Text.Position(Ordinal(0)))
+                let error = Lexer.Error.invalidEscapeSequence(at: Text.Position(offset))
+                let open = Lexer.Error.unterminatedStringLiteral(at: Text.Position(0))
                 #expect(kinds(from: source).diagnostics == (source == "\"\\" ? [open] : [error]))
                 #expect(texts(from: source) == [source, ""])
             }
@@ -459,7 +459,7 @@
             func `an unknown character is one byte, reported where it stands`() {
                 let (kinds, diagnostics) = kinds(from: "a §")
                 #expect(kinds == [.identifier, .unknown, .unknown, .endOfFile])
-                #expect(diagnostics == [2, 3].map { .invalidCharacter(at: Text.Position(Ordinal(UInt($0)))) })
+                #expect(diagnostics == [2, 3].map { .invalidCharacter(at: Text.Position(UInt($0))) })
             }
 
             @Test
@@ -467,7 +467,7 @@
                 scanning("a\n") { scanner in
                     #expect(scanner.consume()?.underlying == 0x61)
                     scanner.newline()
-                    let end = Text.Position(Ordinal(2))
+                    let end = Text.Position(2)
                     let location = Text.Location(line: 2, column: Text.Line.Column(Cardinal.one))
                     #expect(scanner.location == location)
                     scanner.advance()
@@ -489,8 +489,8 @@
                     scanner.advance()
                     #expect(scanner.peek(at: .one)?.underlying == 0x63)
                     #expect(scanner.peek(at: Text.Count(Cardinal(2))) == nil)
-                    #expect(scanner.peek(at: Text.Count(Cardinal(UInt(Int.max)))) == nil)
-                    #expect(scanner.peek(at: Text.Count(Cardinal(UInt.max))) == nil)
+                    #expect(scanner.peek(at: Text.Count(UInt(Int.max))) == nil)
+                    #expect(scanner.peek(at: Text.Count(Cardinal.max)) == nil)
                     scanner.advance()
                     scanner.advance()
                     #expect(scanner.peek(at: .zero) == nil)
@@ -502,7 +502,7 @@
                 func extract(_ steps: Int, from start: UInt) -> [UInt8] {
                     scanning("abcd") { scanner in
                         for _ in 0..<steps { scanner.advance() }
-                        let passed = scanner.extract(from: Text.Position(Ordinal(start)))
+                        let passed = scanner.extract(from: Text.Position(start))
                         var bytes: [UInt8] = []
                         for index in passed.indices { bytes.append(passed[index].underlying) }
                         return bytes
@@ -519,9 +519,9 @@
             func `a position past the bytes has no location`() {
                 scanning("a\nb") { scanner in
                     let end = Text.Location(line: 2, column: Text.Line.Column(Cardinal(2)))
-                    #expect(scanner.location(at: Text.Position(Ordinal(3))) == end)
-                    #expect(scanner.location(at: Text.Position(Ordinal(4))) == nil)
-                    #expect(scanner.location(at: Text.Position(Ordinal(UInt.max))) == nil)
+                    #expect(scanner.location(at: Text.Position(3)) == end)
+                    #expect(scanner.location(at: Text.Position(4)) == nil)
+                    #expect(scanner.location(at: Text.Position(Ordinal.max)) == nil)
                 }
             }
         }

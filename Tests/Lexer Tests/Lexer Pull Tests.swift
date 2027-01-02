@@ -81,7 +81,7 @@ extension `Lexer.Pull Tests` {
             _ source: String,
             _ body: (borrowing Swift::Span<Byte>) throws -> R
         ) rethrows -> R {
-            let bytes: [Byte] = source.utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: source)
             return try bytes.withUnsafeBufferPointer { buffer in
                 let span = unsafe Span(_unsafeElements: buffer)
                 return try body(span)
@@ -199,7 +199,7 @@ extension `Lexer.Pull Tests` {
         func `a position past the bytes has no line and column`() {
             withSpan("[]") { span in
                 let stream = Lexer.Pull.Stream<Bracket.Tokens>(span)
-                #expect(stream.position(at: Text.Position(Ordinal(3))) == nil)
+                #expect(stream.position(at: Text.Position(3)) == nil)
             }
         }
 
@@ -277,7 +277,7 @@ extension `Lexer.Pull.Assemble Tests` {
             _ source: String,
             _ body: (borrowing Swift::Span<Byte>) throws -> R
         ) rethrows -> R {
-            let bytes: [Byte] = source.utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: source)
             return try bytes.withUnsafeBufferPointer { buffer in
                 let span = unsafe Span(_unsafeElements: buffer)
                 return try body(span)

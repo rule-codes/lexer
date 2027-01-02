@@ -41,7 +41,7 @@ extension Lexer {
 extension Lexer.Scanner {
 
     @inlinable
-    public var position: Text.Position { Text.Position(_unchecked: Ordinal(UInt(offset))) }
+    public var position: Text.Position { Text.Position(UInt(offset)) }
 
     @inlinable
     public var location: Text.Location {
