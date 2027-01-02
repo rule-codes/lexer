@@ -15,7 +15,11 @@ let package = Package(
         .library(
             name: "Lexer",
             targets: ["Lexer"]
-        )
+        ),
+        .library(
+            name: "Lexer Test Support",
+            targets: ["Lexer Test Support"]
+        ),
     ],
     traits: [
         .trait(
@@ -62,10 +66,21 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
             ]
         ),
+        .target(
+            name: "Lexer Test Support",
+            dependencies: [
+                .target(name: "Lexer"),
+                .product(name: "Byte Test Support", package: "byte"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Text", package: "text"),
+            ],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "Lexer Tests",
             dependencies: [
                 .target(name: "Lexer"),
+                .target(name: "Lexer Test Support"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Ordinal", package: "ordinal"),
